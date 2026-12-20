@@ -679,12 +679,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
     });
   }
 
+  const selectedCustomerDeposits = useMemo(() => {
+    if (!selectedContract) return [];
+    return data.depositAccounts.filter(
+      (a) => a.partyId === selectedContract.partyId
+    );
+  }, [data.depositAccounts, selectedContract]);
+
   const effectiveRepayAccountId = useMemo(() => {
-    if (data.depositAccounts.some((a) => a.accountId === repayAccountId)) {
+    if (selectedCustomerDeposits.some((a) => a.accountId === repayAccountId)) {
       return repayAccountId;
     }
-    return data.depositAccounts[0]?.accountId ?? "";
-  }, [data.depositAccounts, repayAccountId]);
+    return selectedCustomerDeposits[0]?.accountId ?? "";
+  }, [selectedCustomerDeposits, repayAccountId]);
 
   const effectiveRepayTellerId = useMemo(() => {
     if (
@@ -696,11 +703,11 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
   }, [data.openTellerSessions, repayTellerSessionId]);
 
   const effectiveIbraAccountId = useMemo(() => {
-    if (data.depositAccounts.some((a) => a.accountId === ibraAccountId)) {
+    if (selectedCustomerDeposits.some((a) => a.accountId === ibraAccountId)) {
       return ibraAccountId;
     }
-    return data.depositAccounts[0]?.accountId ?? "";
-  }, [data.depositAccounts, ibraAccountId]);
+    return selectedCustomerDeposits[0]?.accountId ?? "";
+  }, [selectedCustomerDeposits, ibraAccountId]);
 
   const effectiveIbraTellerId = useMemo(() => {
     if (
@@ -904,11 +911,13 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
 
   // Step 08C: Effective sub-ledger pickers for Overdue & Recovery
   const effectiveOverdueAccountId = useMemo(() => {
-    if (data.depositAccounts.some((a) => a.accountId === overdueAccountId)) {
+    if (
+      selectedCustomerDeposits.some((a) => a.accountId === overdueAccountId)
+    ) {
       return overdueAccountId;
     }
-    return data.depositAccounts[0]?.accountId ?? "";
-  }, [data.depositAccounts, overdueAccountId]);
+    return selectedCustomerDeposits[0]?.accountId ?? "";
+  }, [selectedCustomerDeposits, overdueAccountId]);
 
   const effectiveOverdueTellerId = useMemo(() => {
     if (
@@ -922,11 +931,13 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
   }, [data.openTellerSessions, overdueTellerSessionId]);
 
   const effectiveRecoveryAccountId = useMemo(() => {
-    if (data.depositAccounts.some((a) => a.accountId === recoveryAccountId)) {
+    if (
+      selectedCustomerDeposits.some((a) => a.accountId === recoveryAccountId)
+    ) {
       return recoveryAccountId;
     }
-    return data.depositAccounts[0]?.accountId ?? "";
-  }, [data.depositAccounts, recoveryAccountId]);
+    return selectedCustomerDeposits[0]?.accountId ?? "";
+  }, [selectedCustomerDeposits, recoveryAccountId]);
 
   const effectiveRecoveryTellerId = useMemo(() => {
     if (
@@ -1428,7 +1439,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_overview")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_overview"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1442,7 +1453,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_portfolio")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_portfolio"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1456,7 +1467,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_origination")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_origination"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1470,7 +1481,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_repayment")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_repayment"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1484,7 +1495,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_ibra_reversal")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_ibra_reversal"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1498,7 +1509,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_accruals_overdue")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_accruals_overdue"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1512,7 +1523,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_par_recovery")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_par_recovery"
-              ? "bg-slate-900 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1526,7 +1537,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("murabaha_sharia")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "murabaha_sharia"
-              ? "bg-[#0F4C3A] text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1543,7 +1554,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("salam_overview")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "salam_overview"
-              ? "bg-teal-800 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1557,7 +1568,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("salam_advance_delivery")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "salam_advance_delivery"
-              ? "bg-teal-800 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1571,7 +1582,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("salam_lifecycle")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "salam_lifecycle"
-              ? "bg-teal-800 text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -1585,7 +1596,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           onClick={() => setActiveTab("salam_sharia")}
           className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === "salam_sharia"
-              ? "bg-[#0F4C3A] text-white shadow-xs"
+              ? "bg-[#0F4C3A] text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
@@ -2395,7 +2406,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
       {activeTab === "murabaha_origination" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Origination Form */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -2406,9 +2417,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   margin entry
                 </p>
               </div>
-              <span className="font-mono text-[11px] font-semibold text-slate-400">
-                MRB:EXECUTE
-              </span>
             </div>
 
             <form onSubmit={handleExecuteMurabaha} className="mt-4 space-y-3.5">
@@ -2641,20 +2649,20 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 id="btn-execute-murabaha"
                 type="submit"
                 disabled={isPending}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
               >
                 <Scale className="h-3.5 w-3.5" />
                 <span>
                   {isPending
                     ? "Executing Origination..."
-                    : "Dispatch MURABAHA_CONTRACT:EXECUTE"}
+                    : "Execute Murabaha Contract"}
                 </span>
               </button>
             </form>
           </div>
 
           {/* Right: Contract Schedule Viewer */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -2859,7 +2867,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
       {/* TAB 2: CONTRACTS REGISTER & TRANSACTIONS LEDGER */}
       {activeTab === "murabaha_portfolio" && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="rounded-lg border border-[#dee2e6] bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-sm font-bold text-slate-900">
                 Murabaha Financing Contracts ({data.contracts.length})
@@ -2984,7 +2992,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           </div>
 
           {/* Contract Transactions Log */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="rounded-lg border border-[#dee2e6] bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-sm font-bold text-slate-900">
                 Murabaha Contract Event Log
@@ -3054,7 +3062,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
       {activeTab === "murabaha_repayment" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Repayment Form */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-5">
             <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -3065,9 +3073,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   (2140)
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-400">
-                MRB:REPAY
-              </span>
             </div>
 
             {data.contracts.length === 0 ? (
@@ -3199,14 +3204,14 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                     >
                       Source USD Deposit Account
                     </label>
-                    {data.depositAccounts.length > 0 ? (
+                    {selectedCustomerDeposits.length > 0 ? (
                       <select
                         id="select-repay-deposit-account"
                         value={effectiveRepayAccountId}
                         onChange={(e) => setRepayAccountId(e.target.value)}
                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
                       >
-                        {data.depositAccounts.map((a) => (
+                        {selectedCustomerDeposits.map((a) => (
                           <option key={a.accountId} value={a.accountId}>
                             {a.accountNumber} · {a.partyId} (Avail{" "}
                             {fmtAsset(a.availableBalanceMinor, "USD")})
@@ -3214,14 +3219,16 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                         ))}
                       </select>
                     ) : (
-                      <input
-                        id="select-repay-deposit-account"
-                        type="text"
-                        value={repayAccountId}
-                        onChange={(e) => setRepayAccountId(e.target.value)}
-                        placeholder="No active USD deposit accounts in office"
-                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900"
-                      />
+                      <p
+                        role="alert"
+                        className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        No eligible USD deposit accounts found for customer{" "}
+                        <span className="font-mono font-semibold">
+                          {selectedContract?.partyId ?? "selected contract"}
+                        </span>
+                        . Open a USD Wadiah account for this customer or choose another payment channel.
+                      </p>
                     )}
                   </div>
                 )}
@@ -3318,14 +3325,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 <button
                   id="btn-submit-repayment"
                   type="submit"
-                  disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  disabled={
+                    isPending ||
+                    !selectedContract ||
+                    (repayPaymentType === "DEPOSIT_AUTO" &&
+                      selectedCustomerDeposits.length === 0)
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ArrowDownUp className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Allocating Waterfall..."
-                      : "Dispatch MURABAHA_CONTRACT:REPAY"}
+                      : "Post Repayment"}
                   </span>
                 </button>
               </form>
@@ -3333,7 +3345,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           </div>
 
           {/* Right: Live Installment Waterfall Progress */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -3445,7 +3457,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
       {activeTab === "murabaha_ibra_reversal" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Early Settlement (Ibra) Form */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-5">
             <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -3456,9 +3468,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   to 4110
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-400">
-                MRB:IBRA
-              </span>
             </div>
 
             {data.contracts.length === 0 ? (
@@ -3570,14 +3579,14 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                     >
                       Source USD Deposit Account
                     </label>
-                    {data.depositAccounts.length > 0 ? (
+                    {selectedCustomerDeposits.length > 0 ? (
                       <select
                         id="select-ibra-deposit-account"
                         value={effectiveIbraAccountId}
                         onChange={(e) => setIbraAccountId(e.target.value)}
                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
                       >
-                        {data.depositAccounts.map((a) => (
+                        {selectedCustomerDeposits.map((a) => (
                           <option key={a.accountId} value={a.accountId}>
                             {a.accountNumber} · {a.partyId} (Avail{" "}
                             {fmtAsset(a.availableBalanceMinor, "USD")})
@@ -3585,14 +3594,16 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                         ))}
                       </select>
                     ) : (
-                      <input
-                        id="select-ibra-deposit-account"
-                        type="text"
-                        value={ibraAccountId}
-                        onChange={(e) => setIbraAccountId(e.target.value)}
-                        placeholder="No active USD deposit accounts in office"
-                        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900"
-                      />
+                      <p
+                        role="alert"
+                        className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        No eligible USD deposit accounts found for customer{" "}
+                        <span className="font-mono font-semibold">
+                          {selectedContract?.partyId ?? "selected contract"}
+                        </span>
+                        . Open a USD Wadiah account for this customer or choose another payment channel.
+                      </p>
                     )}
                   </div>
                 )}
@@ -3696,14 +3707,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 <button
                   id="btn-submit-early-settle"
                   type="submit"
-                  disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  disabled={
+                    isPending ||
+                    !selectedContract ||
+                    (ibraPaymentType === "DEPOSIT_AUTO" &&
+                      selectedCustomerDeposits.length === 0)
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Gift className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Executing Early Settlement..."
-                      : "Dispatch MURABAHA_CONTRACT:EARLY_SETTLE"}
+                      : "Execute Early Settlement"}
                   </span>
                 </button>
               </form>
@@ -3711,7 +3727,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           </div>
 
           {/* Right: Chronological LIFO Transaction Reversal */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-7">
             <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -3722,9 +3738,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   reopens CLOSED_PAID → ACTIVE (&gt;=$5,000 Checker gated)
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-400">
-                MRB:REVERSE_TX
-              </span>
             </div>
 
             <div className="mt-4 space-y-3">
@@ -3851,7 +3864,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
         <div className="space-y-6">
           {/* Overdue & Charity GL Telemetry Strip */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>
                   Charity / Ta&apos;zir Pool ({cb.charityTazirGlCode || "2410"})
@@ -3869,7 +3882,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>
                   Ta&apos;widh Receivable ({lb.tawidhReceivableGlCode || "1240"})
@@ -3887,7 +3900,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>
                   Ta&apos;widh Recovery Income (
@@ -3909,7 +3922,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left: Periodic Margin Accrual Panel */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
@@ -3921,9 +3934,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                     {cb.recognizedMarginGlCode || "4110"})
                   </p>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-slate-400">
-                  MRB:ACCRUE
-                </span>
               </div>
 
               <form onSubmit={handleAccrueMargin} className="mt-4 space-y-3.5">
@@ -4000,13 +4010,13 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   id="btn-accrue-margin"
                   type="submit"
                   disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                 >
                   <Clock className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Posting Margin Accrual..."
-                      : "Dispatch MURABAHA_CONTRACT:ACCRUE_MARGIN"}
+                      : "Accrue Margin"}
                   </span>
                 </button>
               </form>
@@ -4052,7 +4062,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
             </div>
 
             {/* Right: Solvency-Gated Overdue Charges (Ta'zir & Ta'widh) */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-5 lg:col-span-7">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
@@ -4064,9 +4074,6 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                     {cb.charityTazirGlCode || "2410"})
                   </p>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-slate-400">
-                  MRB:OVERDUE
-                </span>
               </div>
 
               <form onSubmit={handleApplyOverdue} className="mt-4 space-y-3.5">
@@ -4147,19 +4154,32 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                     >
                       Customer Deposit Account
                     </label>
-                    <select
-                      id="input-overdue-account"
-                      value={effectiveOverdueAccountId}
-                      onChange={(e) => setOverdueAccountId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
-                    >
-                      {data.depositAccounts.map((a) => (
-                        <option key={a.accountId} value={a.accountId}>
-                          {a.accountNumber} ({a.partyId}) · Avail{" "}
-                          {fmtAsset(a.availableBalanceMinor, "USD")}
-                        </option>
-                      ))}
-                    </select>
+                    {selectedCustomerDeposits.length > 0 ? (
+                      <select
+                        id="input-overdue-account"
+                        value={effectiveOverdueAccountId}
+                        onChange={(e) => setOverdueAccountId(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
+                      >
+                        {selectedCustomerDeposits.map((a) => (
+                          <option key={a.accountId} value={a.accountId}>
+                            {a.accountNumber} ({a.partyId}) · Avail{" "}
+                            {fmtAsset(a.availableBalanceMinor, "USD")}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p
+                        role="alert"
+                        className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        No eligible USD deposit accounts found for customer{" "}
+                        <span className="font-mono font-semibold">
+                          {selectedContract?.partyId ?? "selected contract"}
+                        </span>
+                        . Open a USD Wadiah account for this customer or choose another payment channel.
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -4281,14 +4301,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 <button
                   id="btn-apply-overdue"
                   type="submit"
-                  disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                  disabled={
+                    isPending ||
+                    !selectedContract ||
+                    (overduePaymentType === "DEPOSIT_AUTO" &&
+                      selectedCustomerDeposits.length === 0)
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Enforcing Overdue Policy..."
-                      : "Dispatch MURABAHA_CONTRACT:APPLY_OVERDUE"}
+                      : "Apply Overdue & Delinquency"}
                   </span>
                 </button>
               </form>
@@ -4363,7 +4388,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
         <div className="space-y-6">
           {/* Risk, Provisioning & Recovery Control GL Strip */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="text-xs font-medium text-slate-500">
                 Loss Allowance ({cb.lossAllowanceGlCode || "1310"})
               </div>
@@ -4378,7 +4403,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="text-xs font-medium text-slate-500">
                 Provision Expense ({lb.provisionExpenseGlCode || "5110"})
               </div>
@@ -4393,7 +4418,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="text-xs font-medium text-slate-500">
                 Write-Off Expense ({lb.writeOffExpenseGlCode || "5120"})
               </div>
@@ -4408,7 +4433,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
               <div className="text-xs font-medium text-slate-500">
                 Bad Debt Recovery ({lb.badDebtRecoveryGlCode || "4240"})
               </div>
@@ -4425,7 +4450,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
           </div>
 
           {/* Contract Selector & Risk Telemetry Bar */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
                 <label
@@ -4502,15 +4527,12 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Card A: PAR Aging & Incremental Provisioning */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-5 space-y-4">
               <div className="border-b border-slate-100 pb-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-slate-900">
                     PAR Aging &amp; Provisioning
                   </h2>
-                  <span className="font-mono text-[11px] font-semibold text-slate-400">
-                    MRB:PAR
-                  </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
                   Evaluates overdue installments &amp; posts incremental delta to{" "}
@@ -4550,19 +4572,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 type="button"
                 disabled={isPending || !selectedContract}
                 onClick={handleProvisionPar}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
               >
                 <TrendingDown className="h-3.5 w-3.5" />
                 <span>
                   {isPending
                     ? "Evaluating PAR..."
-                    : "Dispatch MURABAHA_CONTRACT:PROVISION_PAR"}
+                    : "Post PAR Provision"}
                 </span>
               </button>
             </div>
 
             {/* Card B: Zero-Riba Rescheduling (4-Eyes Checker Gated) */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-5 space-y-4">
               <div className="border-b border-slate-100 pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-slate-900">
@@ -4634,20 +4656,20 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   id="btn-reschedule-murabaha"
                   type="submit"
                   disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                 >
                   <Calendar className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Staging Reschedule..."
-                      : "Dispatch MURABAHA_CONTRACT:RESCHEDULE"}
+                      : "Reschedule Contract"}
                   </span>
                 </button>
               </form>
             </div>
 
             {/* Card C: Write-Off (4-Eyes) & Post-Write-Off Recovery */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
+            <div className="rounded-lg border border-[#dee2e6] bg-white p-5 space-y-5">
               <form onSubmit={handleWriteOff} className="space-y-3">
                 <div className="border-b border-slate-100 pb-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -4691,22 +4713,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                   <span>
                     {isPending
                       ? "Staging Write-Off..."
-                      : "Dispatch MURABAHA_CONTRACT:WRITE_OFF"}
+                      : "Execute Write-Off"}
                   </span>
                 </button>
               </form>
 
               <form
                 onSubmit={handleRecoverWriteOff}
-                className="space-y-3 border-t border-slate-200 pt-4"
+                className="space-y-3 border-t border-[#dee2e6] pt-4"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold text-slate-900 uppercase">
                     Post-Write-Off Recovery (4240)
                   </h3>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    MRB:RECOVER
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -4751,23 +4770,45 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 </div>
 
                 {recoveryPaymentType === "DEPOSIT_AUTO" && (
-                  <select
-                    id="input-recovery-account"
-                    value={effectiveRecoveryAccountId}
-                    onChange={(e) => setRecoveryAccountId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
-                  >
-                    {data.depositAccounts.map((a) => (
-                      <option key={a.accountId} value={a.accountId}>
-                        {a.accountNumber} ({a.partyId})
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label
+                      htmlFor="input-recovery-account"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Customer Deposit Account
+                    </label>
+                    {selectedCustomerDeposits.length > 0 ? (
+                      <select
+                        id="input-recovery-account"
+                        value={effectiveRecoveryAccountId}
+                        onChange={(e) => setRecoveryAccountId(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
+                      >
+                        {selectedCustomerDeposits.map((a) => (
+                          <option key={a.accountId} value={a.accountId}>
+                            {a.accountNumber} ({a.partyId})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p
+                        role="alert"
+                        className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        No eligible USD deposit accounts found for customer{" "}
+                        <span className="font-mono font-semibold">
+                          {selectedContract?.partyId ?? "selected contract"}
+                        </span>
+                        . Open a USD Wadiah account for this customer or choose another payment channel.
+                      </p>
+                    )}
+                  </div>
                 )}
 
                 {recoveryPaymentType === "TELLER" && (
                   <select
                     id="input-recovery-teller"
+                    aria-label="Recovery teller session"
                     value={effectiveRecoveryTellerId}
                     onChange={(e) => setRecoveryTellerSessionId(e.target.value)}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
@@ -4783,6 +4824,7 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 <input
                   id="input-recovery-note"
                   type="text"
+                  aria-label="Write-off recovery note"
                   value={recoveryNote}
                   onChange={(e) => setRecoveryNote(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
@@ -4791,14 +4833,19 @@ export function ContractsWorkbench({ initialData, initialError, mode = "all" }: 
                 <button
                   id="btn-recover-writeoff"
                   type="submit"
-                  disabled={isPending || !selectedContract}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  disabled={
+                    isPending ||
+                    !selectedContract ||
+                    (recoveryPaymentType === "DEPOSIT_AUTO" &&
+                      selectedCustomerDeposits.length === 0)
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>
                     {isPending
                       ? "Posting Recovery..."
-                      : "Dispatch MURABAHA_CONTRACT:RECOVER_WRITEOFF"}
+                      : "Post Write-Off Recovery"}
                   </span>
                 </button>
               </form>

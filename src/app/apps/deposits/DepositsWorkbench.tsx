@@ -1356,9 +1356,6 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                       Open Account
                     </h2>
                   </div>
-                  <span className="font-mono text-[10px] text-[#64748b]">
-                    DEPOSIT:OPEN
-                  </span>
                 </div>
 
                 <div className="space-y-2.5">
@@ -1453,9 +1450,9 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                   id="btn-open-account"
                   type="submit"
                   disabled={isPending}
-                  className="w-full rounded-md bg-[#0f4c3a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0a3629] disabled:opacity-50"
+                  className="w-full rounded-md bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
                 >
-                  Dispatch DEPOSIT:OPEN
+                  Open Account
                 </button>
               </form>
             </div>
@@ -1473,7 +1470,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                   )}
                 </div>
                 <span className="font-mono text-[11px] text-[#64748b]">
-                  DEPOSIT:TX · Keyboard-First (Alt+1/2/3 · Alt+A · Ctrl+Enter)
+                  Keyboard-First (Alt+1/2/3 · Alt+A · Ctrl+Enter)
                 </span>
               </div>
 
@@ -1646,7 +1643,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                         id="btn-post-deposit-tx"
                         type="submit"
                         disabled={isPending}
-                        className="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                        className="rounded-lg bg-[#0F4C3A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
                       >
                         Post Transaction
                       </button>
@@ -1655,7 +1652,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
 
                   {/* Account Lifecycle Controls */}
                   {selectedAccount.status !== "CLOSED" && (
-                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="space-y-2 rounded-lg border border-[#dee2e6] bg-slate-50/70 p-3">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-semibold text-slate-700">
                           Status Controls ({selectedAccount.accountNumber})
@@ -1670,6 +1667,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                       </div>
                       <input
                         type="text"
+                        aria-label="Account status transition reason"
                         value={statusReason}
                         onChange={(e) => setStatusReason(e.target.value)}
                         placeholder="Reason (required for Freeze / Unfreeze)"
@@ -1683,7 +1681,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                             onClick={() =>
                               handleTransitionStatus(selectedAccount, "ACTIVATE")
                             }
-                            className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            className="rounded-lg bg-[#0F4C3A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                           >
                             Activate
                           </button>
@@ -1725,7 +1723,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                                 "REACTIVATE"
                               )
                             }
-                            className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            className="rounded-lg bg-[#0F4C3A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                           >
                             Reactivate
                           </button>
@@ -1737,7 +1735,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                             onClick={() =>
                               handleTransitionStatus(selectedAccount, "UNFREEZE")
                             }
-                            className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            className="rounded-lg bg-[#0F4C3A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                           >
                             Unfreeze
                           </button>
@@ -1887,8 +1885,8 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
 
           {/* Deposit Transactions Ledger */}
           {data.transactions.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-200 px-5 py-3">
+            <div className="rounded-lg border border-[#dee2e6] bg-white">
+              <div className="border-b border-[#dee2e6] px-5 py-3">
                 <h2 className="text-sm font-bold text-slate-900">
                   Recent Deposit &amp; Custody Transactions (
                   {data.transactions.length})
@@ -1896,7 +1894,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-[#dee2e6] bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                     <tr>
                       <th className="px-4 py-2">Tx ID</th>
                       <th className="px-4 py-2">Account</th>
@@ -1949,22 +1947,19 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
         <div className="space-y-5">
           <form
             onSubmit={handlePlaceHold}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+            className="space-y-4 rounded-lg border border-[#dee2e6] bg-white p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Lock className="h-4 w-4 text-emerald-700" />
+                <Lock className="h-4 w-4 text-[#0F4C3A]" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Place Earmarked Hold (Deposit / Gold Custody → Escrow 2130)
                 </h2>
               </div>
-              <span className="font-mono text-[11px] text-slate-400">
-                DEPOSIT:PLACE_HOLD
-              </span>
             </div>
 
             {data.accounts.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+              <div className="rounded-lg border border-dashed border-[#dee2e6] p-6 text-center text-xs text-slate-500">
                 Open and fund an account first before placing an earmarked hold.
               </div>
             ) : (
@@ -2050,7 +2045,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                       id="btn-place-hold"
                       type="submit"
                       disabled={isPending}
-                      className="w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                      className="w-full rounded-lg bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
                     >
                       Place Hold
                     </button>
@@ -2211,7 +2206,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
             {/* Card 1: Fund Main Vault */}
             <form
               onSubmit={handleFundVault}
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+              className="space-y-3 rounded-lg border border-[#dee2e6] bg-white p-5"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h2 className="text-sm font-bold text-slate-900">
@@ -2281,7 +2276,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                 id="btn-fund-vault"
                 type="submit"
                 disabled={isPending}
-                className="w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                className="w-full rounded-lg bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
               >
                 Fund Main Vault
               </button>
@@ -2290,7 +2285,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
             {/* Card 2: Open Teller Shift */}
             <form
               onSubmit={handleOpenShift}
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+              className="space-y-3 rounded-lg border border-[#dee2e6] bg-white p-5"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h2 className="text-sm font-bold text-slate-900">
@@ -2370,14 +2365,14 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                 id="btn-open-shift"
                 type="submit"
                 disabled={isPending}
-                className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                className="w-full rounded-lg bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
               >
                 Open Teller Shift
               </button>
             </form>
 
             {/* Card 3: Allocate & Close Active Shift */}
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+            <div className="space-y-3 rounded-lg border border-[#dee2e6] bg-white p-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <h2 className="text-sm font-bold text-slate-900">
                   3. Allocate Float &amp; Close Shift
@@ -2438,7 +2433,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
                         id="btn-allocate-teller"
                         type="submit"
                         disabled={isPending}
-                        className="shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                        className="shrink-0 rounded-lg bg-[#0F4C3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                       >
                         Allocate
                       </button>
@@ -2523,8 +2518,8 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
           </div>
 
           {/* Teller Shifts Table */}
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-200 px-5 py-3.5">
+          <div className="rounded-lg border border-[#dee2e6] bg-white">
+            <div className="border-b border-[#dee2e6] px-5 py-3.5">
               <h2 className="text-sm font-bold text-slate-900">
                 Teller Shifts &amp; Variance Reconciliation (
                 {data.tellerSessions.length})
@@ -2532,7 +2527,7 @@ export function DepositsWorkbench({ initialData, initialError }: Props) {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                <thead className="border-b border-[#dee2e6] bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-4 py-2.5">Session &amp; Teller</th>
                     <th className="px-4 py-2.5">Allocated</th>

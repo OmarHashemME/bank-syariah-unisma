@@ -488,7 +488,7 @@ export function SalamWorkbenchPanel({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Spec Memo ({sb.specMemoGlCode || "9210"})</span>
             <Truck className="h-4 w-4 text-teal-700" />
@@ -504,7 +504,7 @@ export function SalamWorkbenchPanel({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-lg border border-[#dee2e6] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Bridge ({sb.multiAssetBridgeGlCode || "1910"})</span>
             {bridgeIsZero ? (
@@ -536,7 +536,7 @@ export function SalamWorkbenchPanel({
         {/* Form 1: Execute Salam Upfront Advance */}
         <form
           onSubmit={handleExecuteAdvance}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="space-y-4 rounded-lg border border-[#dee2e6] bg-white p-5"
         >
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -609,25 +609,32 @@ export function SalamWorkbenchPanel({
               >
                 Seller USD Wadiah Account (Credited Atomically)
               </label>
-              <select
-                id="input-salam-deposit-account"
-                value={effectiveDepositId}
-                onChange={(e) => setSellerDepositAccountId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900"
-              >
-                {sellerDeposits.length === 0 ? (
-                  <option value="">
-                    No active USD deposit account for {effectiveSellerId}
-                  </option>
-                ) : (
-                  sellerDeposits.map((acc) => (
+              {sellerDeposits.length > 0 ? (
+                <select
+                  id="input-salam-deposit-account"
+                  value={effectiveDepositId}
+                  onChange={(e) => setSellerDepositAccountId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900"
+                >
+                  {sellerDeposits.map((acc) => (
                     <option key={acc.accountId} value={acc.accountId}>
                       {acc.accountNumber} ({acc.accountId}) · Bal{" "}
                       {fmt(acc.availableBalanceMinor, "USD")}
                     </option>
-                  ))
-                )}
-              </select>
+                  ))}
+                </select>
+              ) : (
+                <p
+                  role="alert"
+                  className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                >
+                  No eligible USD deposit accounts found for seller{" "}
+                  <span className="font-mono font-semibold">
+                    {effectiveSellerId || "selected seller"}
+                  </span>
+                  . Open a USD Wadiah account for this seller or choose WIRE / CASH.
+                </p>
+              )}
             </div>
           )}
 
@@ -784,14 +791,17 @@ export function SalamWorkbenchPanel({
           <button
             id="btn-salam-execute-advance"
             type="submit"
-            disabled={isPending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            disabled={
+              isPending ||
+              (paymentType === "DEPOSIT_AUTO" && sellerDeposits.length === 0)
+            }
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sprout className="h-3.5 w-3.5" />
             <span>
               {isPending
                 ? "Submitting Advance..."
-                : "Dispatch SALAM_CONTRACT:EXECUTE_ADVANCE"}
+                : "Execute Salam Advance"}
             </span>
           </button>
         </form>
@@ -799,7 +809,7 @@ export function SalamWorkbenchPanel({
         {/* Form 2: Fulfill Physical Delivery into 1420 */}
         <form
           onSubmit={handleFulfillDelivery}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="space-y-4 rounded-lg border border-[#dee2e6] bg-white p-5"
         >
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -994,20 +1004,20 @@ export function SalamWorkbenchPanel({
               deliveryPreview.overDelivery ||
               deliveryPreview.costTransferMinor === null
             }
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>
               {isPending
                 ? "Capitalizing Delivery..."
-                : "Dispatch SALAM_CONTRACT:FULFILL_DELIVERY"}
+                : "Record Physical Delivery"}
             </span>
           </button>
         </form>
       </div>
 
       {/* Salam Contracts Register */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-[#dee2e6] bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5">
           <h3 className="text-sm font-bold text-slate-900">
             Salam Contracts Register ({salamContracts.length})
@@ -1114,7 +1124,7 @@ export function SalamWorkbenchPanel({
       </div>
 
       {/* Physical Delivery Receipts Log */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-[#dee2e6] bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5">
           <h3 className="text-sm font-bold text-slate-900">
             Physical Delivery Receipts ({salamDeliveries.length})
