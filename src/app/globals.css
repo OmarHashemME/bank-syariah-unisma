@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Odoo 19.0 Verified Neutral Surface Palette (BSS Malang Edition) */
+  --mizan-bg-canvas: #f8f9fa;
+  --mizan-surface: #ffffff;
+  --mizan-surface-alt: #e9ecef;
+  --mizan-surface-hover: #f1f3f5;
+  --mizan-border: #dee2e6;
+  --mizan-input-border: #ced4da;
+  --mizan-ink-primary: #212529;
+  --mizan-ink-heading: #000000;
+  --mizan-ink-muted: #495057;
+  --mizan-ink-subtle: #5b646c;
+
+  /* BSS Highland Emerald Sovereign Accent (10% intentional accent) */
+  --mizan-emerald: #0f4c3a;
+  --mizan-emerald-hover: #0a382a;
+  --mizan-emerald-soft: #e6f4f1;
+  --mizan-jade: #0a5c56;
+  --mizan-jade-facet-bg: #e6f4f1;
+  --mizan-jade-facet-border: #b2dfdb;
+  --mizan-jade-facet-ink: #0a5c56;
+  --mizan-bell-red: #cb2f2f;
+
+  /* Gold Custody Guardrail (Warm Brass — strictly GOLD_G / Fatwa 166/2026) */
+  --mizan-brass-ink: #6b4500;
+  --mizan-brass-accent: #8a5a00;
+  --mizan-brass-bg: #faf4e6;
+  --mizan-brass-border: rgba(138, 90, 0, 0.35);
+
+  /* Semantic Status Badge Tokens (Zero legacy Odoo purple/teal leaks) */
+  --mizan-badge-info-ink: #0a5c56;
+  --mizan-badge-info-bg: #e6f4f1;
+  --mizan-badge-warning-ink: #8a5a00;
+  --mizan-badge-warning-bg: #faf4e6;
+  --mizan-badge-success-ink: #008818;
+  --mizan-badge-success-bg: rgba(0, 169, 69, 0.14);
+  --mizan-badge-neutral-ink: #212529;
+  --mizan-badge-neutral-bg: #e9ecef;
+  --mizan-badge-danger-ink: #cb2f2f;
+  --mizan-badge-danger-bg: rgba(203, 47, 47, 0.12);
+  --mizan-badge-reversal-ink: #5b646c;
+  --mizan-badge-reversal-bg: #e9ecef;
+
+  /* Structural Heights */
+  --odoo-navbar-h: 46px;
+  --odoo-control-panel-h: 61px;
+  --odoo-statusbar-h: 41px;
+  --odoo-row-h: 40px;
+  --odoo-footer-h: 37.5px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--mizan-bg-canvas);
+    color: var(--mizan-ink-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Numeric & Ledger Discipline */
+.mizan-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+@layer components {
+  /* Odoo 19 Control Panel Surface */
+  .o_control_panel {
+    min-height: 56px;
+    background-color: var(--mizan-surface);
+    border-bottom: 1px solid var(--mizan-border);
+  }
+
+  /* Odoo 19 Form Sheet Surface */
+  .o_form_sheet {
+    background-color: var(--mizan-surface);
+    border: 1px solid var(--mizan-border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+}
+
+/* Odoo 19 Top Bar Menu Sections & Systray */
+.o_menu_sections {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.o_menu_sections::-webkit-scrollbar {
+  display: none;
+}
+
+.o_menu_systray {
+  flex-shrink: 0;
+}
+
+.o_user_menu {
+  max-width: 280px;
+}
+
+/* Odoo 19 Status Chevron Stages (27px height) */
+.odoo-chevron {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 14px 0 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
+}
+
+.odoo-chevron:first-child {
+  padding-left: 12px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.odoo-chevron:last-child {
+  padding-right: 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.odoo-chevron:only-child {
+  padding-left: 12px;
+  padding-right: 12px;
+  clip-path: none;
+  border-radius: 4px;
+}
