@@ -1062,7 +1062,10 @@ export function PartiesWorkbench({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-[#334155]">
+                <label
+                  htmlFor="input-office-id"
+                  className="text-xs font-medium text-[#334155]"
+                >
                   Office Code
                 </label>
                 <input
@@ -1077,7 +1080,10 @@ export function PartiesWorkbench({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-[#334155]">
+                <label
+                  htmlFor="input-office-name"
+                  className="text-xs font-medium text-[#334155]"
+                >
                   Branch Name
                 </label>
                 <input
@@ -1092,7 +1098,10 @@ export function PartiesWorkbench({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-[#334155]">
+                <label
+                  htmlFor="input-office-parent"
+                  className="text-xs font-medium text-[#334155]"
+                >
                   Parent Office
                 </label>
                 <select
@@ -1114,7 +1123,10 @@ export function PartiesWorkbench({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-office-date"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Opening Date
                   </label>
                   <input
@@ -1128,7 +1140,10 @@ export function PartiesWorkbench({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-office-limit"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Obligor Cap (USD)
                   </label>
                   <input
@@ -1149,7 +1164,7 @@ export function PartiesWorkbench({
                 disabled={isPending}
                 className="w-full rounded-md bg-[#0f4c3a] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0a3629] disabled:opacity-50"
               >
-                Dispatch OFFICE:CREATE
+                Create Branch Office
               </button>
             </form>
           </div>
@@ -1172,14 +1187,14 @@ export function PartiesWorkbench({
                     Onboard Client Party
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] text-[#64748b]">
-                  PARTY:CREATE
-                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-id"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Party ID (optional)
                   </label>
                   <input
@@ -1192,7 +1207,10 @@ export function PartiesWorkbench({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-office"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Owning Branch
                   </label>
                   <select
@@ -1212,7 +1230,10 @@ export function PartiesWorkbench({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-name"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Legal Name
                   </label>
                   <input
@@ -1225,7 +1246,10 @@ export function PartiesWorkbench({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-tax"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Tax / National ID
                   </label>
                   <input
@@ -1241,7 +1265,10 @@ export function PartiesWorkbench({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-type"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Party Type
                   </label>
                   <select
@@ -1261,7 +1288,10 @@ export function PartiesWorkbench({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-solvency"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Solvency
                   </label>
                   <select
@@ -1282,7 +1312,10 @@ export function PartiesWorkbench({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-client-limit"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Limit Override (USD)
                   </label>
                   <input
@@ -1312,7 +1345,7 @@ export function PartiesWorkbench({
                 disabled={isPending || activeOffices.length === 0}
                 className="w-full rounded-md bg-[#0f4c3a] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0a3629] disabled:opacity-50"
               >
-                Dispatch PARTY:CREATE
+                Onboard Client
               </button>
             </form>
 
@@ -1348,7 +1381,10 @@ export function PartiesWorkbench({
 
                 <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#334155]">
+                    <label
+                      htmlFor="exposure-party-select"
+                      className="text-[11px] font-medium text-[#334155]"
+                    >
                       Client
                     </label>
                     <select
@@ -1369,7 +1405,10 @@ export function PartiesWorkbench({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#334155]">
+                    <label
+                      htmlFor="exposure-scope-select"
+                      className="text-[11px] font-medium text-[#334155]"
+                    >
                       Office Scope
                     </label>
                     <select
@@ -1392,7 +1431,10 @@ export function PartiesWorkbench({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[#334155]">
+                    <label
+                      htmlFor="exposure-proposed-input"
+                      className="text-[11px] font-medium text-[#334155]"
+                    >
                       Proposed Add (USD)
                     </label>
                     <div className="flex gap-1.5">
@@ -1786,8 +1828,8 @@ export function PartiesWorkbench({
                         colSpan={7}
                         className="px-4 py-8 text-center text-[#64748b]"
                       >
-                        No clients onboarded yet. Use the form above to dispatch{" "}
-                        <span className="font-mono">PARTY:CREATE</span>.
+                        No clients onboarded yet. Use the Onboard Client Party
+                        form above to register a new client.
                       </td>
                     </tr>
                   ) : (
@@ -1870,14 +1912,14 @@ export function PartiesWorkbench({
                     Onboard Commodity Supplier
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] text-[#64748b]">
-                  SUPPLIER:CREATE
-                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-id"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Supplier ID (optional)
                   </label>
                   <input
@@ -1890,7 +1932,10 @@ export function PartiesWorkbench({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-office"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Owning Branch
                   </label>
                   <select
@@ -1910,7 +1955,10 @@ export function PartiesWorkbench({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-name"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Supplier Legal Name
                   </label>
                   <input
@@ -1923,7 +1971,10 @@ export function PartiesWorkbench({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-tax"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Tax / Registration Ref
                   </label>
                   <input
@@ -1939,7 +1990,10 @@ export function PartiesWorkbench({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-license"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Trade License Ref
                   </label>
                   <input
@@ -1952,7 +2006,10 @@ export function PartiesWorkbench({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-[#334155]">
+                  <label
+                    htmlFor="input-supplier-bank"
+                    className="text-xs font-medium text-[#334155]"
+                  >
                     Settlement Bank Ref / IBAN
                   </label>
                   <input
@@ -1967,7 +2024,10 @@ export function PartiesWorkbench({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-[#334155]">
+                <label
+                  htmlFor="input-supplier-categories"
+                  className="text-xs font-medium text-[#334155]"
+                >
                   Allowed Commodity Categories (comma-separated)
                 </label>
                 <input
@@ -1987,7 +2047,7 @@ export function PartiesWorkbench({
                 disabled={isPending || activeOffices.length === 0}
                 className="w-full rounded-md bg-[#0f4c3a] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0a3629] disabled:opacity-50"
               >
-                Dispatch SUPPLIER:CREATE
+                Register Supplier
               </button>
             </form>
 
@@ -2001,9 +2061,6 @@ export function PartiesWorkbench({
                       4-Eyes Supplier Verification Console
                     </h2>
                   </div>
-                  <span className="font-mono text-[11px] text-[#64748b]">
-                    SUPPLIER:VERIFY
-                  </span>
                 </div>
 
                 {!selectedSupplier ? (
@@ -2048,7 +2105,10 @@ export function PartiesWorkbench({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-[#334155]">
+                      <label
+                        htmlFor="input-verify-notes"
+                        className="text-xs font-medium text-[#334155]"
+                      >
                         Verification / Compliance Notes
                       </label>
                       <input

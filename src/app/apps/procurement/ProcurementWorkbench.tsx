@@ -935,23 +935,23 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
             {/* Create PO Form */}
             <form
               onSubmit={handleCreatePo}
-              className="space-y-3.5 rounded-xl border border-slate-200 bg-white p-5"
+              className="space-y-3.5 rounded-lg border border-[#dee2e6] bg-white p-5"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <Plus className="h-4 w-4 text-emerald-700" />
+                  <Plus className="h-4 w-4 text-[#0F4C3A]" />
                   <h2 className="text-sm font-bold text-slate-900">
                     Create Purchase Order
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] text-slate-400">
-                  PROCUREMENT_PO:CREATE
-                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-id"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     PO ID (optional)
                   </label>
                   <input
@@ -964,7 +964,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-supplier"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     Verified Supplier
                   </label>
                   {data.verifiedSuppliers.length > 0 ? (
@@ -996,7 +999,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-sku"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     SKU
                   </label>
                   <input
@@ -1009,7 +1015,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-batch"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     Batch ID
                   </label>
                   <input
@@ -1022,7 +1031,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-warehouse"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     Warehouse
                   </label>
                   <input
@@ -1037,7 +1049,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="input-po-item-name"
+                  className="text-xs font-semibold text-slate-700"
+                >
                   Commodity / Item Description
                 </label>
                 <input
@@ -1052,7 +1067,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-qty"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     Quantity (SPEC_UNIT)
                   </label>
                   <input
@@ -1066,7 +1084,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="input-po-unit-cost"
+                    className="text-xs font-semibold text-slate-700"
+                  >
                     Unit Cost (USD)
                   </label>
                   <input
@@ -1080,9 +1101,9 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <span className="block text-xs font-semibold text-slate-700">
                     PO Total Preview
-                  </label>
+                  </span>
                   <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 font-mono text-xs font-bold text-emerald-900 tabular-nums">
                     {previewOrderTotalUsd}
                   </div>
@@ -1103,9 +1124,9 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                 id="btn-create-po"
                 type="submit"
                 disabled={isPending}
-                className="w-full rounded-md bg-[#0f4c3a] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0a3629] disabled:opacity-50"
+                className="w-full rounded-md bg-[#0F4C3A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
               >
-                Dispatch PROCUREMENT_PO:CREATE
+                Create Purchase Order
               </button>
             </form>
 
@@ -1188,9 +1209,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   {(selectedPo.status === "DRAFT" ||
                     selectedPo.status === "PENDING_APPROVAL" ||
                     selectedPo.status === "APPROVED") && (
-                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                    <div className="space-y-2 rounded-lg border border-[#dee2e6] bg-slate-50/70 p-3">
                       <input
                         type="text"
+                        aria-label="Approval, rejection, or cancellation reason"
                         value={decisionReason}
                         onChange={(e) => setDecisionReason(e.target.value)}
                         placeholder="Approval / rejection / cancellation reason"
@@ -1205,7 +1227,7 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                             onClick={() =>
                               handleApproveDecision(selectedPo, "SUBMIT")
                             }
-                            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                            className="rounded-lg bg-[#0F4C3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                           >
                             Submit for Approval
                           </button>
@@ -1219,7 +1241,7 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                               onClick={() =>
                                 handleApproveDecision(selectedPo, "APPROVE")
                               }
-                              className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                              className="rounded-lg bg-[#0F4C3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0A3629] disabled:opacity-50"
                             >
                               Approve PO
                             </button>
@@ -1243,7 +1265,7 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                               setGrnPoId(selectedPo.poId);
                               setActiveTab("grn");
                             }}
-                            className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                            className="rounded-lg bg-[#0F4C3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0A3629]"
                           >
                             Go to Goods Receipt →
                           </button>
@@ -1273,7 +1295,7 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-slate-900">
-                            Settle Supplier Payable (PROC-STD)
+                            Settle Supplier Payable
                           </span>
                           <button
                             type="button"
@@ -1292,7 +1314,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
 
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700">
+                            <label
+                              htmlFor="input-settle-amount"
+                              className="text-[11px] font-semibold text-slate-700"
+                            >
                               Settlement Amount (USD)
                             </label>
                             <input
@@ -1307,7 +1332,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-slate-700">
+                            <label
+                              htmlFor="input-settle-channel"
+                              className="text-[11px] font-semibold text-slate-700"
+                            >
                               Payment Channel
                             </label>
                             <select
@@ -1334,9 +1362,9 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                           id="btn-settle-supplier"
                           type="submit"
                           disabled={isPending}
-                          className="w-full rounded-md bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0a3629] disabled:opacity-50"
+                          className="w-full rounded-md bg-[#0F4C3A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
                         >
-                          Dispatch PROCUREMENT_PO:SETTLE_SUPPLIER
+                          Settle Supplier Payable
                         </button>
                       </form>
                     )}
@@ -1445,15 +1473,15 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
 
           {/* Supplier Settlements History */}
           {data.settlements.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-200 px-5 py-3">
+            <div className="rounded-lg border border-[#dee2e6] bg-white">
+              <div className="border-b border-[#dee2e6] px-5 py-3">
                 <h2 className="text-sm font-bold text-slate-900">
                   Supplier Settlement Log ({data.settlements.length})
                 </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-[#dee2e6] bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                     <tr>
                       <th className="px-4 py-2">Settlement ID</th>
                       <th className="px-4 py-2">PO ID</th>
@@ -1497,11 +1525,11 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
         <div className="space-y-5">
           <form
             onSubmit={handleReceiveGoods}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+            className="space-y-4 rounded-lg border border-[#dee2e6] bg-white p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <PackageCheck className="h-4 w-4 text-emerald-700" />
+                <PackageCheck className="h-4 w-4 text-[#0F4C3A]" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Record Goods Receipt Note (GRN) &amp; Quality Inspection
                 </h2>
@@ -1512,7 +1540,7 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
             </div>
 
             {receivablePos.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+              <div className="rounded-lg border border-dashed border-[#dee2e6] p-6 text-center text-xs text-slate-500">
                 No APPROVED or PARTIALLY_RECEIVED Purchase Orders awaiting
                 delivery. Create and approve a PO on the Purchase Orders tab
                 first.
@@ -1521,7 +1549,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
               <>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label
+                      htmlFor="input-grn-po"
+                      className="text-xs font-semibold text-slate-700"
+                    >
                       Purchase Order
                     </label>
                     <select
@@ -1544,7 +1575,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label
+                      htmlFor="input-grn-accepted"
+                      className="text-xs font-semibold text-slate-700"
+                    >
                       Accepted Qty (SPEC_UNIT)
                     </label>
                     <input
@@ -1559,7 +1593,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label
+                      htmlFor="input-grn-rejected"
+                      className="text-xs font-semibold text-slate-700"
+                    >
                       Rejected / Damaged Qty
                     </label>
                     <input
@@ -1576,7 +1613,10 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div className="space-y-1 md:col-span-2">
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label
+                      htmlFor="input-grn-reason"
+                      className="text-xs font-semibold text-slate-700"
+                    >
                       Inspection / Rejection Reason (required if Rejected &gt; 0)
                     </label>
                     <input
@@ -1594,9 +1634,9 @@ export function ProcurementWorkbench({ initialData, initialError }: Props) {
                       id="btn-receive-goods"
                       type="submit"
                       disabled={isPending}
-                      className="w-full rounded-md bg-[#0f4c3a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0a3629] disabled:opacity-50"
+                      className="w-full rounded-md bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0A3629] disabled:opacity-50"
                     >
-                      Dispatch PROCUREMENT_PO:RECEIVE_GOODS
+                      Record Goods Receipt
                     </button>
                   </div>
                 </div>

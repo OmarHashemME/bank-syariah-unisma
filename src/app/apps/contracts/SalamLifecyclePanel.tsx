@@ -244,27 +244,34 @@ export function SalamLifecyclePanel({
     return addDaysIso(businessDate, 7);
   }, [newMaturityDate, selectedContract, businessDate]);
 
+  const spotBuyerDeposits = useMemo(
+    () => depositAccounts.filter((a) => a.partyId === buyerPartyId),
+    [depositAccounts, buyerPartyId]
+  );
+
   const effectiveSpotDepositId = useMemo(() => {
-    const buyerOwned = depositAccounts.filter(
-      (a) => a.partyId === buyerPartyId
-    );
-    if (buyerOwned.some((a) => a.accountId === spotDepositAccountId)) {
+    if (spotBuyerDeposits.some((a) => a.accountId === spotDepositAccountId)) {
       return spotDepositAccountId;
     }
-    return buyerOwned[0]?.accountId ?? depositAccounts[0]?.accountId ?? "";
-  }, [depositAccounts, buyerPartyId, spotDepositAccountId]);
+    return spotBuyerDeposits[0]?.accountId ?? "";
+  }, [spotBuyerDeposits, spotDepositAccountId]);
+
+  const refundSellerDeposits = useMemo(
+    () =>
+      selectedContract
+        ? depositAccounts.filter(
+            (a) => a.partyId === selectedContract.sellerPartyId
+          )
+        : [],
+    [depositAccounts, selectedContract]
+  );
 
   const effectiveRefundDepositId = useMemo(() => {
-    const sellerOwned = selectedContract
-      ? depositAccounts.filter(
-          (a) => a.partyId === selectedContract.sellerPartyId
-        )
-      : depositAccounts;
-    if (sellerOwned.some((a) => a.accountId === refundDepositAccountId)) {
+    if (refundSellerDeposits.some((a) => a.accountId === refundDepositAccountId)) {
       return refundDepositAccountId;
     }
-    return sellerOwned[0]?.accountId ?? depositAccounts[0]?.accountId ?? "";
-  }, [depositAccounts, selectedContract, refundDepositAccountId]);
+    return refundSellerDeposits[0]?.accountId ?? "";
+  }, [refundSellerDeposits, refundDepositAccountId]);
 
   // Live BigInt Spot Sale P&L Preview (zero float)
   const spotPreview = useMemo(() => {
@@ -765,19 +772,30 @@ export function SalamLifecyclePanel({
                 >
                   Buyer USD Deposit Account (Atomic Sub-Ledger Debit)
                 </label>
-                <select
-                  id="input-salam-spot-deposit-account"
-                  value={effectiveSpotDepositId}
-                  onChange={(e) => setSpotDepositAccountId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
-                >
-                  {depositAccounts.map((acc) => (
-                    <option key={acc.accountId} value={acc.accountId}>
-                      {acc.accountNumber} ({acc.partyId}) · Avail{" "}
-                      {fmtAsset(acc.availableBalanceMinor, "USD")}
-                    </option>
-                  ))}
-                </select>
+                {spotBuyerDeposits.length > 0 ? (
+                  <select
+                    id="input-salam-spot-deposit-account"
+                    value={effectiveSpotDepositId}
+                    onChange={(e) => setSpotDepositAccountId(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900"
+                  >
+                    {spotBuyerDeposits.map((acc) => (
+                      <option key={acc.accountId} value={acc.accountId}>
+                        {acc.accountNumber} ({acc.partyId}) · Avail{" "}
+                        {fmtAsset(acc.availableBalanceMinor, "USD")}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p
+                    role="alert"
+                    className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                  >
+                    No eligible USD deposit accounts found for buyer{" "}
+                    <span className="font-mono font-semibold">{buyerPartyId}</span>.
+                    Open a USD Wadiah account for this buyer or choose another payment channel.
+                  </p>
+                )}
               </div>
             )}
 
@@ -888,7 +906,13 @@ export function SalamLifecyclePanel({
             <button
               id="btn-salam-spot-sale"
               type="submit"
-              disabled={isPending || !effectiveLotId || Boolean(spotPreview?.exceedsAvail)}
+              disabled={
+                isPending ||
+                !effectiveLotId ||
+                Boolean(spotPreview?.exceedsAvail) ||
+                (spotPaymentType === "DEPOSIT_AUTO" &&
+                  spotBuyerDeposits.length === 0)
+              }
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0f4c3a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0a3629] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Store className="h-4 w-4" />
@@ -1120,25 +1144,52 @@ export function SalamLifecyclePanel({
             </div>
 
             {refundPaymentType === "DEPOSIT_AUTO" && (
-              <select
-                id="input-salam-refund-deposit-account"
-                value={effectiveRefundDepositId}
-                onChange={(e) => setRefundDepositAccountId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
-              >
-                {depositAccounts.map((acc) => (
-                  <option key={acc.accountId} value={acc.accountId}>
-                    {acc.accountNumber} ({acc.partyId}) · Avail{" "}
-                    {fmtAsset(acc.availableBalanceMinor, "USD")}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <label
+                  htmlFor="input-salam-refund-deposit-account"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Seller USD Deposit Account
+                </label>
+                {refundSellerDeposits.length > 0 ? (
+                  <select
+                    id="input-salam-refund-deposit-account"
+                    value={effectiveRefundDepositId}
+                    onChange={(e) => setRefundDepositAccountId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
+                  >
+                    {refundSellerDeposits.map((acc) => (
+                      <option key={acc.accountId} value={acc.accountId}>
+                        {acc.accountNumber} ({acc.partyId}) · Avail{" "}
+                        {fmtAsset(acc.availableBalanceMinor, "USD")}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                  >
+                    No eligible USD deposit accounts found for seller{" "}
+                    <span className="font-mono font-semibold">
+                      {selectedContract?.sellerPartyId ?? "selected contract"}
+                    </span>
+                    . Open a USD Wadiah account for this seller or choose another refund channel.
+                  </p>
+                )}
+              </div>
             )}
 
             <button
               id="btn-salam-cancel-refund"
               type="submit"
-              disabled={isPending || !selectedContract || !selectedContractMetrics?.canCancelRefund}
+              disabled={
+                isPending ||
+                !selectedContract ||
+                !selectedContractMetrics?.canCancelRefund ||
+                (refundPaymentType === "DEPOSIT_AUTO" &&
+                  refundSellerDeposits.length === 0)
+              }
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0f4c3a] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0a3629] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />

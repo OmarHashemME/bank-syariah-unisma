@@ -142,7 +142,7 @@ export function GlobalNavBar({
           onClick={onOpenMobileNav}
           aria-label="Open applications sidebar"
           title="Applications Sidebar"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A]"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -151,7 +151,7 @@ export function GlobalNavBar({
           href="/"
           title="BSS Home (Alt+H)"
           aria-label="BSS Home (Alt+H)"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A]"
         >
           <Grid3x3 className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -165,7 +165,7 @@ export function GlobalNavBar({
               dispatchSelectAppSubMenu(subMenus[0].id);
             }
           }}
-          className="flex shrink-0 items-center gap-2 truncate whitespace-nowrap px-1 font-display text-[14px] font-bold tracking-tight text-white"
+          className="flex shrink-0 items-center gap-2 truncate whitespace-nowrap rounded px-1 font-display text-[14px] font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A]"
         >
           <span>{activeApp ? activeApp.name : "Bank Syariah Simulator"}</span>
           {!activeApp && (
@@ -196,7 +196,7 @@ export function GlobalNavBar({
                       setActiveSubMenuId(item.id);
                       dispatchSelectAppSubMenu(item.id);
                     }}
-                    className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-[12px] font-medium transition-colors ${
+                    className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A] ${
                       active
                         ? "bg-white/20 font-semibold text-white shadow-[inset_0_-2px_0_#A7F3D0]"
                         : "text-white/80 hover:bg-white/10 hover:text-white"
@@ -225,7 +225,7 @@ export function GlobalNavBar({
               if (!isHome) router.push("/");
             }}
             title={`Switch Malang Branch / Role (${activeOffice.name} · ${activeOffice.bwmpTier})`}
-            className="hidden h-7 max-w-[140px] items-center gap-1 rounded px-2 text-[11.5px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
+            className="hidden h-7 max-w-[140px] items-center gap-1 rounded px-2 text-[11.5px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A] md:inline-flex"
           >
             <Building2 className="h-3.5 w-3.5 shrink-0 text-[#A7F3D0]" aria-hidden="true" />
             <span className={isHome ? "truncate" : "hidden truncate xl:inline"}>
@@ -240,7 +240,7 @@ export function GlobalNavBar({
           onClick={onOpenCommandPalette}
           aria-label="Open Command Palette (Ctrl+K)"
           title="Search (Ctrl+K)"
-          className={`inline-flex h-7 items-center justify-center gap-1.5 rounded text-[11.5px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap shrink-0 ${
+          className={`inline-flex h-7 items-center justify-center gap-1.5 rounded text-[11.5px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A] whitespace-nowrap shrink-0 ${
             isHome ? "border border-white/20 bg-white/10 px-2.5" : "w-7"
           }`}
         >
@@ -258,7 +258,7 @@ export function GlobalNavBar({
           href="/apps/governance?tab=QUEUE"
           title="Pending Komite & Four-Eyes Approvals"
           aria-label={`${snapshot.pendingApprovalCount} pending approvals`}
-          className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+          className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A]"
         >
           <Bell className="h-3.5 w-3.5" aria-hidden="true" />
           {snapshot.pendingApprovalCount > 0 && (
@@ -277,7 +277,7 @@ export function GlobalNavBar({
               aria-expanded={userMenuOpen}
               aria-haspopup="menu"
               title={`${state.fullName || currentActor.displayName} (${activeRole.name})`}
-              className="inline-flex h-7 items-center gap-1.5 rounded pl-1 pr-1.5 text-[11.5px] font-medium text-white/95 transition-colors hover:bg-white/10 whitespace-nowrap"
+              className="inline-flex h-7 items-center gap-1.5 rounded pl-1 pr-1.5 text-[11.5px] font-medium text-white/95 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0F4C3A] whitespace-nowrap"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#0F4C3A]">
                 {initials}
@@ -297,7 +297,7 @@ export function GlobalNavBar({
                 setStep("signin");
                 if (!isHome) router.push("/");
               }}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-semibold text-[#0F4C3A] transition-colors hover:bg-[#E6F4F1] whitespace-nowrap"
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-semibold text-[#0F4C3A] transition-colors hover:bg-[#E6F4F1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F4C3A] whitespace-nowrap"
             >
               Sign In
             </button>
@@ -334,7 +334,7 @@ export function GlobalNavBar({
                     setUserMenuOpen(false);
                     onOpenProfile();
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5]"
+                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C3A]"
                 >
                   <User className="h-3.5 w-3.5 text-[#0F4C3A]" aria-hidden="true" />
                   <span>My Profile &amp; Authority</span>
@@ -349,7 +349,7 @@ export function GlobalNavBar({
                     setStep("roles");
                     if (!isHome) router.push("/");
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5]"
+                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C3A]"
                 >
                   <UserCog className="h-3.5 w-3.5 text-[#0F4C3A]" aria-hidden="true" />
                   <span>Switch Role &amp; Malang Branch</span>
@@ -362,7 +362,7 @@ export function GlobalNavBar({
                     setUserMenuOpen(false);
                     onOpenInspector();
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5]"
+                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-medium text-[#212529] hover:bg-[#F1F3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C3A]"
                 >
                   <PanelRight className="h-3.5 w-3.5 text-[#0A5C56]" aria-hidden="true" />
                   <span>System &amp; Session Inspector</span>
@@ -378,7 +378,7 @@ export function GlobalNavBar({
                     signOut();
                     if (!isHome) router.push("/");
                   }}
-                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-semibold text-[#CB2F2F] hover:bg-[#CB2F2F]/10"
+                  className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs font-semibold text-[#CB2F2F] hover:bg-[#CB2F2F]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB2F2F]"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Sign Out</span>
