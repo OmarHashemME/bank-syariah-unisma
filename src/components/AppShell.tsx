@@ -217,13 +217,26 @@ function AppShellInner({
   useEffect(() => {
     if (hasInitialHealth) return;
     let active = true;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     void fetchFirebaseHealth().then((next) => {
-      if (active) {
-        setHealth(next);
+      if (!active) return;
+      if (next.status === "error" && next.errorCode === "FIREBASE_HEALTH_TIMEOUT") {
+        retryTimer = setTimeout(() => {
+          void fetchFirebaseHealth().then((retryResult) => {
+            if (active) {
+              setHealth(retryResult);
+            }
+          });
+        }, 800);
+        return;
       }
+      setHealth(next);
     });
     return () => {
       active = false;
+      if (retryTimer !== undefined) {
+        clearTimeout(retryTimer);
+      }
     };
   }, [fetchFirebaseHealth, hasInitialHealth]);
 

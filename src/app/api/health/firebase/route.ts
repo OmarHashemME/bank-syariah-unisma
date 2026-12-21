@@ -7,22 +7,23 @@ import { ensureActiveMetaBootstrapped } from "@/lib/context";
 import { BankingError, ErrorCode } from "@/lib/errors";
 import { serializeBigInts } from "@/lib/money";
 
-const PROBE_TIMEOUT_MS = 5_000;
+const PROBE_TIMEOUT_MS = 15_000;
 
 export async function GET(): Promise<NextResponse> {
   const startedAt = Date.now();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const handle = getFirebaseAdmin();
 
     const probePromise = ensureActiveMetaBootstrapped("default");
 
     const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
         reject(
           new BankingError(
             ErrorCode.FIREBASE_HEALTH_TIMEOUT,
             503,
-            "Firestore health probe timed out after 5000ms."
+            "Firestore health probe timed out after 15000ms."
           )
         );
       }, PROBE_TIMEOUT_MS);
@@ -69,5 +70,9 @@ export async function GET(): Promise<NextResponse> {
       }),
       { status: 503 }
     );
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
   }
 }
