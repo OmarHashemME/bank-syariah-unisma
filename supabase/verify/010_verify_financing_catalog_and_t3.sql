@@ -91,10 +91,10 @@ BEGIN
     SELECT COUNT(*) INTO v_col_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='collateral'      AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
     SELECT COUNT(*) INTO v_ori_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='origination'     AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
     SELECT COUNT(*) INTO v_ta_rls  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='trade_asset'     AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
-    IF v_pf_rls <> 23 OR v_col_rls <> 4 OR v_ori_rls <> 7 OR v_ta_rls < 4 THEN
+    IF v_pf_rls <> 23 OR v_col_rls <> 4 OR v_ori_rls < 7 OR v_ta_rls < 4 THEN
         RAISE EXCEPTION 'CHECK_1_FAIL: FORCE RLS mismatch pf=% col=% ori=% ta=%', v_pf_rls, v_col_rls, v_ori_rls, v_ta_rls;
     END IF;
-    RAISE NOTICE 'PASS CHECK 1 (17-Schema DAG: 0 illegal FKs; FORCE RLS pf=23/23, col=4/4, ori=7/7, ta=4/4)';
+    RAISE NOTICE 'PASS CHECK 1 (17-Schema DAG: 0 illegal FKs; FORCE RLS pf=23/23, col=4/4, ori>=7/7 (%), ta>=4/4 (%))', v_ori_rls, v_ta_rls;
 
     -- Seed synthetic actors, docs & parties
     INSERT INTO security_iam.staff (employee_nip, full_name, jurisdiction_code, home_office_code, employment_status, smr_cert_valid_to)

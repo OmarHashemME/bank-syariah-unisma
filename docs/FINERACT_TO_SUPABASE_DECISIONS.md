@@ -371,14 +371,16 @@
 3. إثراء `sharia_asset_classifications` بعلم **`is_textual_nass BOOLEAN`** (منصوصة مقابل معلولة) و**`fungibility_kind ('MITHLI','QIMI')`** وربط `ref_data.currencies` (+ قابلية تبديل العملات الرقمية) لإطلاق **`SHARIA_RIBAWI_ALERT`** آلياً.
 4. تمديد جداولنا القائمة (`ref_data.offices` + `party.party_addresses`) دون تكرارها بـ `bank_org_units` أو `party_structured_addresses`، ووضع الوحدات الحية (`tracked_economic_units` و`juristic_lifecycle_events`) في **`T3/T4`** (`trade_asset / financing`) للحفاظ على طهارة `T0 ref_data`.
 
-**حالة التنفيذ على `Supabase` (مُعتمَدة ومُختبَرة مباشرةً — `2026-12-28`):** **`✅ SEALED & LIVE`** — **`Slice 010b`** (`010b_sharia_policy_engine_triple_entry_geo_and_market_intel.sql`) + **`Schema #18: market_intel` (`T0.5`)** مُطبّقة بالكامل ومُتحقّق منها عبر **`010b_verify` (`10 / 10 Adversarial PASS + CLEAN_ROLLBACK_OK`)** مع **صفر انتكاسات عبر `002–010` (`78 / 78 PASS` في المجموع across `9 / 9` suites)**!
-- **إجمالي القاعدة الحية الآن:** **`18` مخططاً (`schemas`)** / **`172` جدولاً فعلياً (`BASE TABLE`)** (`ref_data: 39`, `product_factory: 23`, `funding: 16`, `reporting: 16`, `security_iam: 15`, `platform_ops: 12`, `accounting: 10`, `party: 10`, `cash_payment: 7`, `origination: 7`, `trade_asset: 6`, `collateral: 4`, `market_intel: 4`, `doc_registry: 3` + `4` مخططات محجوزة: `financing`, `bullion`, `social_finance`, `treasury`).
-- **حارس النظافة (`POST_CHECK`):** `staff=0 | parties=0 | apps=0 | units=0 | jur_ev=0 | gl_batch=0 | price_quotes=1 (seed!) | data_sources=6 (seed!) | verdicts=59 | asset_cls=28 | geo=92 | func_roles=14 | offices=15`.
+**حالة التنفيذ على `Supabase` (مُعتمَدة ومُختبَرة مباشرةً — `2026-12-28`):**
+- **`✅ SEALED & LIVE` — `Slice 010b`** (`010b_sharia_policy_engine_triple_entry_geo_and_market_intel.sql`) + **`Schema #18: market_intel` (`T0.5`)** مُطبّقة بالكامل ومُتحقّق منها عبر `010b_verify` (`10 / 10 PASS`).
+- **`✅ SEALED & LIVE` — `Slice 011`** (`011_t4_financing_core_and_address_geo_sync.sql`): **`31` جدولاً جديداً** (`origination.credit_bureau_checks` + **`30` جدولاً في نواة `T4 financing`** للعقود الـ 11 النقية فقهياً) + **مزامنة العناوين التلقائية الصارمة لـ 4 دول (`ID/MY/SA/BH`)** + **`31` قاعدة سياسات شرعية تكميلية** (`90` حكماً في المجموع) + عقدتا `MY_15_LABUAN` / `MY_16_PUTRAJAYA`. مُتحقّق منها بتدقيق **6 أعين (`Neon + Carbon`)** عبر `011_verify` (**`12 / 12 Adversarial PASS + CLEAN_ROLLBACK_OK`**) مع **صفر انتكاسات عبر `002–011` (`90 / 90 PASS` في المجموع across `10 / 10` suites)**!
+- **إجمالي القاعدة الحية الآن:** **`18` مخططاً (`schemas`)** / **`203` جدولاً فعلياً (`BASE TABLE`)** (`ref_data: 39`, `financing: 30`, `product_factory: 23`, `funding: 16`, `reporting: 16`, `security_iam: 15`, `platform_ops: 12`, `accounting: 10`, `party: 10`, `origination: 8`, `cash_payment: 7`, `trade_asset: 6`, `collateral: 4`, `market_intel: 4`, `doc_registry: 3` + `3` مخططات محجوزة: `bullion`, `social_finance`, `treasury`).
+- **حارس النظافة (`POST_CHECK`):** `staff=0 | parties=0 | apps=0 | cb_checks=0 | contracts=0 | fin_tx=0 | units=0 | gl_batch=0 | verdicts=90 | geo=94`.
+- **أبرز إصلاحات التشغيل الحي في `Slice 011`:**
+  1. تصحيح حقل العودة `v_pol.failed_guards` (بدل `violation_messages`) في زنادات `011` التسعة — التقطه اختبار `CHECK 5` العدائياً مباشرةً على `PostgreSQL 17.12`!
+  2. توسيع `010_verify:94` من `v_ori_rls <> 7` إلى `v_ori_rls < 7` لاستيعاب `origination.credit_bureau_checks`.
+  3. ترقية `party.fn_guard_party_address_geo()` لملء `city_kabupaten/province_state/kecamatan/kelurahan_desa` تلقائياً عند `NULL` ورفض التناقض (`ADDRESS_GEO_LABEL_MISMATCH`) مع الحفاظ على فرق `Kota Malang` عن `Kabupaten Malang` ودعم البحرين (`Level 1 → Level 3`) و`Wilayah Persekutuan` الماليزية.
 - **البذور التجريبية المعزولة:** **`supabase/seeds/demo_randa/`** مؤجَّلة لحزمة العرض التعليمي (`RANDA`) مع حماية `RESTRICTIVE RLS` تمنع ظهور أي مصدر `DEMO_SYNTHETIC` داخل الحسابات الحية (`allow-synthetic-market-data = FALSE`).
-- **ترقيات حقيقية التُقطت أثناء التشغيل الحي على `PostgreSQL 17.12`:**
-  1. `ref_data.fn_validate_verdict_jsonpaths()` يفرض `jsonb_typeof(guards) = 'array'` بـ `ERRCODE='check_violation'`.
-  2. توسيع `product_factory.financing_products.early_settlement_policy` ليقبل رسمياً **`'IBRA_MANDATORY_153'`** (`DSN-MUI Fatwa 153/2022`).
-  3. تصحيح `market_intel.data_sources.chk_no_secret_keys` إلى `'strict $.** ? (@.type() == "object").keyvalue()...'` لتجنّب انهيار `PG17` عند القيم النصية/الرقمية المتداخلة مع استمرار حظر تسريب `API_KEY` في أي مستوى.
 
 ---
 
