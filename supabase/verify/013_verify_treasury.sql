@@ -30,6 +30,7 @@ DECLARE
     v_dep_b        UUID;
     v_dep_c        UUID;
     v_dep_txn_a    UUID;
+    v_dep_txn_cwls UUID;
     v_dep_txn_b    UUID;
     v_ticket_ok    UUID;
     v_uc_eq        UUID;
@@ -132,7 +133,11 @@ BEGIN
     VALUES ('7001300003', v_party_c, v_dep_prod, 'KCP-MLG-DINOYO', 'IDR', 'ACTIVE', v_b_date - 20) RETURNING account_id INTO v_dep_c;
 
     INSERT INTO funding.deposit_transactions (account_id, office_code, currency_code, txn_type, direction, amount_minor, business_date, value_date, idempotency_key, recorded_by_staff_id)
-    VALUES (v_dep_a, 'KCP-MLG-DINOYO', 'IDR', 'DEPOSIT', 'CREDIT', 50000000, v_b_date, v_b_date, 'dep-t13-a', v_s_maker) RETURNING txn_id INTO v_dep_txn_a;
+    VALUES (v_dep_a, 'KCP-MLG-DINOYO', 'IDR', 'DEPOSIT', 'CREDIT', 50000000, v_b_date, v_b_date, 'dep-t13-a-fund', v_s_maker);
+    INSERT INTO funding.deposit_transactions (account_id, office_code, currency_code, txn_type, direction, amount_minor, business_date, value_date, idempotency_key, recorded_by_staff_id)
+    VALUES (v_dep_a, 'KCP-MLG-DINOYO', 'IDR', 'WITHDRAWAL', 'DEBIT', 10000000, v_b_date, v_b_date, 'dep-t13-a', v_s_maker) RETURNING txn_id INTO v_dep_txn_a;
+    INSERT INTO funding.deposit_transactions (account_id, office_code, currency_code, txn_type, direction, amount_minor, business_date, value_date, idempotency_key, recorded_by_staff_id)
+    VALUES (v_dep_a, 'KCP-MLG-DINOYO', 'IDR', 'WITHDRAWAL', 'DEBIT', 10000000, v_b_date, v_b_date, 'dep-t13-cwls', v_s_maker) RETURNING txn_id INTO v_dep_txn_cwls;
     INSERT INTO funding.deposit_transactions (account_id, office_code, currency_code, txn_type, direction, amount_minor, business_date, value_date, idempotency_key, recorded_by_staff_id)
     VALUES (v_dep_b, 'KCP-MLG-DINOYO', 'IDR', 'DEPOSIT', 'CREDIT', 50000000, v_b_date, v_b_date, 'dep-t13-b', v_s_maker) RETURNING txn_id INTO v_dep_txn_b;
 
@@ -205,7 +210,7 @@ BEGIN
     INSERT INTO treasury.shareholder_transactions (share_account_id, txn_type, units, unit_price_minor, gross_amount_minor, net_amount_minor, business_date, idempotency_key, recorded_by_staff_id)
     VALUES (v_sh_cwls, 'SUBSCRIPTION_REQUEST', 10, 1000000, 10000000, 10000000, v_b_date, 'sh-req-cwls', v_s_maker);
     INSERT INTO treasury.shareholder_transactions (share_account_id, txn_type, units, unit_price_minor, gross_amount_minor, net_amount_minor, business_date, settlement_deposit_txn_id, idempotency_key, recorded_by_staff_id, approval_ticket_id)
-    VALUES (v_sh_cwls, 'SUBSCRIPTION_APPROVE', 10, 1000000, 10000000, 10000000, v_b_date, v_dep_txn_a, 'sh-app-cwls', v_s_checker, v_ticket_ok);
+    VALUES (v_sh_cwls, 'SUBSCRIPTION_APPROVE', 10, 1000000, 10000000, 10000000, v_b_date, v_dep_txn_cwls, 'sh-app-cwls', v_s_checker, v_ticket_ok);
 
     v_raised := FALSE;
     BEGIN
