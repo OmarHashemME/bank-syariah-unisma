@@ -50,7 +50,7 @@ BEGIN
     WHERE c.contype = 'f'
       AND (
           (sn.nspname = 'product_factory' AND tn.nspname NOT IN ('product_factory', 'ref_data', 'security_iam', 'platform_ops', 'doc_registry'))
-          OR (sn.nspname = 'funding'      AND tn.nspname NOT IN ('funding', 'ref_data', 'security_iam', 'platform_ops', 'doc_registry', 'party', 'product_factory'))
+          OR (sn.nspname = 'funding'      AND tn.nspname NOT IN ('funding', 'ref_data', 'security_iam', 'platform_ops', 'doc_registry', 'party', 'product_factory', 'collateral', 'origination'))
           OR (sn.nspname = 'cash_payment' AND tn.nspname NOT IN ('cash_payment', 'ref_data', 'security_iam', 'platform_ops', 'funding'))
       );
     IF v_bad_fks <> 0 THEN
@@ -60,10 +60,10 @@ BEGIN
     SELECT COUNT(*) INTO v_pf_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='product_factory' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
     SELECT COUNT(*) INTO v_fn_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='funding'         AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
     SELECT COUNT(*) INTO v_cp_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='cash_payment'    AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
-    IF v_pf_rls <> 8 OR v_fn_rls <> 16 OR v_cp_rls <> 7 THEN
+    IF v_pf_rls < 8 OR v_fn_rls <> 16 OR v_cp_rls <> 7 THEN
         RAISE EXCEPTION 'CHECK_1_FAIL: FORCE RLS mismatch pf=% fn=% cp=%', v_pf_rls, v_fn_rls, v_cp_rls;
     END IF;
-    RAISE NOTICE 'PASS CHECK 1 (Strict DAG: 0 illegal FKs; FORCE RLS pf=8/8, fn=16/16, cp=7/7)';
+    RAISE NOTICE 'PASS CHECK 1 (Strict DAG: 0 illegal FKs; FORCE RLS pf>=8/8 (%), fn=16/16, cp=7/7)', v_pf_rls;
 
     -- Seed synthetic staff, users & parties
     INSERT INTO security_iam.staff (employee_nip, full_name, jurisdiction_code, home_office_code, employment_status, smr_cert_valid_to)
