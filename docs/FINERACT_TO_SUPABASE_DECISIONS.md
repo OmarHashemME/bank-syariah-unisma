@@ -15,10 +15,10 @@
 | **03** | `03_cob_batch_engine` | 11 | **`✅ SEALED & LIVE (Slice 006)`** |
 | **04** | `04_teller_and_cash_management` | 3 | **`✅ SEALED & LIVE (Slice 007)`** |
 | **05** | `05_savings_and_term_deposits` | 35 | **`✅ SEALED & LIVE (Slices 008 + 009)`** |
-| **06** | `06_loan_and_progressive_loan_engine` | 77 | `IN_PROGRESS (77/77 DECIDED — Slice 010 LIVE; 011–012 NEXT)` |
-| **07** | `07_shares_and_member_equity` | 9 | `DECIDED (9/9 ADAPT — Treasury Slice Post-012)` |
-| **08** | `08_clients_groups_jlg_and_collections` | 14 | `DECIDED (14/14 + 5 Deferred — Post-012 Slices)` |
-| **09** | `09_bulkimport_surveys_campaigns_reports` | 28 | `DECIDED (28/28 + 3 Deferred — 280/280 100% COMPLETE!)` |
+| **06** | `06_loan_and_progressive_loan_engine` | 77 | **`✅ SEALED & LIVE (Slices 010 + 010b + 011 + 012)`** |
+| **07** | `07_shares_and_member_equity` | 9 | **`✅ SEALED & LIVE (Slice 013 — treasury)`** |
+| **08** | `08_clients_groups_jlg_and_collections` | 14 | **`✅ SEALED & LIVE (Slice 015 — party; BMT meetings DEFER)`** |
+| **09** | `09_bulkimport_surveys_campaigns_reports` | 28 | **`✅ SEALED & LIVE (Slices 014 + 015 — 280/280 100% CLOSED!)`** |
 
 ---
 
@@ -386,6 +386,24 @@
   2. توسيع `010_verify:94` من `v_ori_rls <> 7` إلى `v_ori_rls < 7` لاستيعاب `origination.credit_bureau_checks`.
   3. ترقية `party.fn_guard_party_address_geo()` لملء `city_kabupaten/province_state/kecamatan/kelurahan_desa` تلقائياً عند `NULL` ورفض التناقض (`ADDRESS_GEO_LABEL_MISMATCH`) مع الحفاظ على فرق `Kota Malang` عن `Kabupaten Malang` ودعم البحرين (`Level 1 → Level 3`) و`Wilayah Persekutuan` الماليزية.
 - **البذور التجريبية المعزولة:** **`supabase/seeds/demo_randa/`** مؤجَّلة لحزمة العرض التعليمي (`RANDA`) مع حماية `RESTRICTIVE RLS` تمنع ظهور أي مصدر `DEMO_SYNTHETIC` داخل الحسابات الحية (`allow-synthetic-market-data = FALSE`).
+
+### إقفال `Apache Fineract R01_v2` بالكامل (`280 / 280`) وملء جميع الـ `18 / 18` مخططاً (`Slices 013 + 014 + 015` — `2026-12-28`)
+
+- **`✅ SEALED & LIVE` — `Slice 013`** ([013_t4_treasury_equity_units_and_sukuk.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/migrations/013_t4_treasury_equity_units_and_sukuk.sql) | [013_verify_treasury.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/verify/013_verify_treasury.sql) — `7/7 PASS`):
+  - **`10` جداول جديدة:** `2` في `product_factory` (`equity_and_unit_classes`, `equity_share_class_charges` — `23 → 25`) + **`8` في `treasury` (`0 → 8`)**: `equity_share_valuations` (`NAV` مع `fn_get_nav_as_of`), `shareholder_accounts` (`UNIQUE account_no` + منع التعامل الذاتي), `shareholder_transactions` (إلحاق فقط وربط تسوية الوديعة + منع استرداد `CWLS`), `shareholder_charges`, `shareholder_charge_settlements`, `dividend_declarations` (قيد حفظ رأس المال `UU PT 40/2007`), `dividend_payout_items` + دالة **هاملتون `fn_allocate_dividends_hamilton`**, و`sukuk_and_pool_transfers` (`6C.8–6C.14` مع جدار منع بيع الدَّين بخصم عبر `ref_data.evaluate_sharia_policy(..., 'BAI_AL_DAYN', ...)`).
+- **`✅ SEALED & LIVE` — `Slice 014`** ([014_t4_social_finance_and_bullion.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/migrations/014_t4_social_finance_and_bullion.sql) | [014_verify_social_finance_and_bullion.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/verify/014_verify_social_finance_and_bullion.sql) — `8/8 PASS`):
+  - **`10` جداول جديدة في `social_finance` (`0 → 10`):** `custodial_funds` (معزولة خارج تفليسة البنك `Boedel Pailit` ومربوطة بحسابات `003` الدقيقة بما فيها **`صندوق الأموال الخيرية (Dana Kebajikan — 262100/262200)`**), `fund_movements` (حماية **تحبيس الأصل** للوقف `263100` وعزل `262400` للقرض الحسن), `zakat_asnaf_allocations`, `zakat_asnaf_allocation_lines` + دالة **هاملتون للأصناف الثمانية `fn_allocate_zakat_8asnaf_hamilton` (سقف العاملين `<= 12.5%`)**, `waqf_certificates_and_projects`, **و`5` جداول استبيانات الأثر `PPI / CIBEST` (`Unit 09 9A.12–9A.17`)** مع إصلاح خطأ Fineract في `description`.
+  - **`5` جداول جديدة في `bullion` (`0 → 5` — `POJK 17/2024`):** `gold_skus` (بُذرت `7` أصناف رسمية منها الدنانير `4.25g` وسبائك `1g–1kg`), `vault_inventory_bars` (مفتاحان + إلزام `BUL_UNIT` ومنع خلط `912100`), `custody_accounts`, `gold_movements` (حارس `T+2` للصرف ومنع ربا الفضل في قرض الذهب `142200` وحظر إعادة رهن `912100`), و`reconciliation_snapshots` (`1:1`).
+  - **عرضا تقارير (`WITH (security_invoker = true)`):** `reporting.v_social_finance_cibest_impact` و`reporting.v_bullion_1to1_coverage_status`.
+- **`✅ SEALED & LIVE` — `Slice 015`** ([015_t1_party_unit08_and_platform_ops_unit09.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/migrations/015_t1_party_unit08_and_platform_ops_unit09.sql) | [015_verify_unit08_and_unit09_closure.sql](file:///c:/Users/omar%20hashem/Documents/antigravity/Bank%20Syariah%20Unisma/BSS_Odoo19_Malang_Edition/supabase/verify/015_verify_unit08_and_unit09_closure.sql) — `7/7 PASS`):
+  - **`4` جداول في `party` (`10 → 14`):** `party_family_members`, `party_relationships` (`GiST` غير متداخل), `client_groups` (`extensions.ltree` مع منع الدورات), `client_group_memberships`.
+  - **`4` جداول في `platform_ops` (`12 → 16`):** `bulk_import_jobs` (مؤشر منطقي إلى `doc_registry` بلا `FK` صاعد للحفاظ على طهارة `T1.3 -> T1.4 DAG`), `entity_notes` (إلحاق فقط), `webhook_subscriptions` (`HTTPS` فقط + جدار منع الأسرار `JSONPath`), و`user_notifications` (عزل شخصي صارم تحت `FORCE RLS`).
+- **النتيجة الحية النهائية على `Supabase PostgreSQL 17.12` (`POST_CHECK` — `2026-12-28`):**
+  - **`18 / 18` مخططاً ممتلئاً (`0` مخططات فارغة!)** | **`244` جدولاً أساسياً (`BASE TABLE`)** | **`0` جداول ناقصة `ENABLE + FORCE RLS`**.
+  - **انحدار كامل عبر `14 / 14` حزمة اختبار هجومي (`002`–`015`):** **`120 / 120 PASS` (`0` انتكاسات!)**.
+  - **إصلاحات التحقق أثناء التشغيل:** إزالة `FK` صاعد من `bulk_import_jobs -> doc_registry` حفاظاً على `004_verify`؛ إعادة قفل `party.party_pii_vault` (`REVOKE ALL ... FROM app_core_runtime`) حفاظاً على `008_verify`؛ وتوسيع حارسَي العد `008_verify:76` (`< 10`) و`010_verify:94` (`< 23`).
+  - **توزيع الـ `244` جدولاً:** `ref_data (39)`, `financing (38)`, `product_factory (25)`, `funding (16)`, `platform_ops (16)`, `reporting (16)`, `security_iam (15)`, `party (14)`, `accounting (10)`, `social_finance (10)`, `origination (8)`, `treasury (8)`, `cash_payment (7)`, `trade_asset (6)`, `bullion (5)`, `collateral (4)`, `market_intel (4)`, `doc_registry (3)`.
+  - **`POST_CHECK` النظافة:** `missing_rls=0 | staff=0 | parties=0 | contracts=0 | sh=0 | sf=0 | bar=0 | bul_acct=0 | gold_skus=7 (canonical seed) | grp=0 | imp=0 | notes=0 | notif=0 | gl_batch=0`.
 
 ---
 

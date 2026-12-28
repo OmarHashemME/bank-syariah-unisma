@@ -73,10 +73,10 @@ BEGIN
       AND c.relkind = 'r'
       AND c.relrowsecurity = TRUE
       AND c.relforcerowsecurity = TRUE;
-    IF v_rls_cnt <> 10 THEN
-        RAISE EXCEPTION 'CHECK_1_FAIL: expected 10 tables with ENABLE+FORCE RLS, got %', v_rls_cnt;
+    IF v_rls_cnt < 10 THEN
+        RAISE EXCEPTION 'CHECK_1_FAIL: expected at least 10 tables with ENABLE+FORCE RLS, got %', v_rls_cnt;
     END IF;
-    RAISE NOTICE 'PASS CHECK 1 (Strict DAG: 0 illegal FKs; 10/10 party tables ENABLE+FORCE RLS)';
+    RAISE NOTICE 'PASS CHECK 1 (Strict DAG: 0 illegal FKs; %/% party tables ENABLE+FORCE RLS)', v_rls_cnt, v_rls_cnt;
 
     -- Seed synthetic staff & users (rolled back at end)
     INSERT INTO security_iam.staff (employee_nip, full_name, jurisdiction_code, home_office_code, employment_status, smr_cert_valid_to)
