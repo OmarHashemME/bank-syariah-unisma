@@ -500,3 +500,26 @@
    - **الموجة 2A (الدفتر والمطابقة):** `P02 Blnk` + `P03 Formance` + `P04 Beancount` + `P09 BigCapital/Akaunting`.
    - **الموجة 2B (القواعد والعمليات والتجارة):** `P06 GoRules ZEN` + `P05 Frappe/IOF` + `P07 Odoo/OCA`.
    - **الموجة 2C (التحليلات والواجهات):** `P10 BI` + `P08 Mifos X UI` (مع **`Command RPC Gateway` + جسر الترحيل الذري للـ `GL`**).
+
+---
+
+## الختم المزدوج لنواة `Apache Fineract R01_v2` — **`Slice 017b: Carbon Double-Seal Closure`** (`2026-12-29`)
+
+**لماذا نُفِّذت؟** لأن تدقيق **`Gemini Carbon (High)`** المستقل الثاني (`3e05f4ff`) على `Slice 017` أوقف الإغلاق (`HOLD — 88/100`) بعد اكتشاف **`11` ثغرة جديدة حقيقية** (`2 P0 + 4 P1 + 4 P2 + 1 P3`) + سباق تزامن `READ COMMITTED`؛ وأثناء تنفيذ `017b` اكتشف اختبار `017b_verify` أيضاً خطأً خفياً في PostgreSQL (`NEW.net_payout_minor` كعمود `GENERATED ALWAYS` يكون `NULL` داخل مشغّل `BEFORE`) فتم إصلاحه أيضاً!
+
+**المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`245` جدولاً** | **`missing_rls = 0` (`245 / 245`)** | `roles = 80`, `sod = 26`, `offices = 15`, `batch_jobs = 3`, `cob_steps = 15`, `gold_skus = 7` | **`17 / 17` حزمة تحقق خضراء (`002`–`017b`) = `151` `PASS` tokens (`152` فحصاً فردياً)** | **`0` صفوف اختبارية مسرّبة**.
+
+### الثغرات الـ `11` المُغلَقة في `017b_carbon_double_seal_closure.sql`
+- **`NEW-P0-01`:** تجميد الحقول الجوهرية للحاويات الأم عند `UPDATE` (`equity_and_unit_classes`, `custodial_funds`, `custody_accounts`) لمنع خفض الوقف المؤبّد `263100` إلى مؤقّت أو تحويل `CWLS` إلى قابل للاسترداد أو تحويل `PENITIPAN_ALLOCATED_OBS` إلى `TABUNGAN_EMAS_ALLOCATED_OBS`.
+- **`NEW-P0-02`:** منع «إحياء» سبيكة ذهب مسلَّمة (`RELEASED_DELIVERED`) عبر عكس حركة الإيداع بترتيب خاطئ (`BULLION_BAR_STATE_CONFLICT`)، تجميد `owner_party_id`، شمول `TABUNGAN_EMAS_ALLOCATED_OBS` في مطابقة `912100`، وتدقيق `BULLION_TRADING_SPOT` في مطابقة `142100`.
+- **`NEW-P1-01`:** حماية الساعة المزدوجة (`LEAST / GREATEST` مع `ref_data.fn_current_business_date`) لمنع تزوير `NEW.business_date` عند عكس `CWLS/AT1`، عكس الوقف المؤبّد، إنضاج `TEMPORARY_MUAQQAT`، وفترة `lock-in`.
+- **`NEW-P1-02`:** إغلاق 3 ثغرات عكسية في `treasury`: منع استخدام نفس إيداع `CREDIT` في توزيع أرباح ثم استرداد أسهم (`DEPOSIT_TXN_DOUBLE_USE`)، منع تسوية رسم بـ `CHARGE_PAYMENT` معكوسة، وتجميد `entitled_amount_minor` وحالات `REVERSED/PAID` في `dividend_payout_items` (+ حساب صافي الربح يدوياً داخل `BEFORE` trigger).
+- **`NEW-P1-03`:** إضافة فهرسَي الاستخدام لمرة واحدة على `shareholder_accounts` و`sukuk_and_pool_transfers`، حظر إعادة استخدام تذكرة التفعيل عند `ACTIVE <-> CLOSED`، ومنع الاعتماد الذاتي في `zakat_asnaf_allocations`.
+- **`NEW-P1-04` + قفل سباق التزامن:** فهرس `uq_dep_txn_single_reversal` + تحقق التطابق العكسي الكامل على `funding.deposit_transactions` + نقل قفل `deposit_accounts FOR UPDATE` لأعلى الدالتَين (`fn_apply_deposit_transaction` و`fn_trg_verify_equity_deposit_txn_strict` بصيغة `VOLATILE`).
+- **`NEW-P2-01..P2-04` + `NEW-P3-01`:** استبعاد مردودات الوقف المعكوسة من سقف الشهادة؛ قفل `dividend_declarations` بعد الخروج من `DECLARED`؛ فحص الأبناء والأعضاء نزولياً في `client_groups` (بعد فحص الحلقات للحفاظ على `015_verify`)؛ قفل `impact_survey_questions` بعد استخدام الاستبيان؛ فحص `< 51%` الصريح في صكوك `ASSET_BACKED_SUKUK_POOL`؛ تشديد `SSRF` (`0.x`، `IPv6`، الأرقام، `#`، المسافات)؛ سحب `party_family_pii_vault` من `dba_maint_group` و`verify_party_mother_maiden_name` من `authenticated`؛ تجميد `notification_id`؛ وشرط `failed_rows > 0` لـ `COMPLETED_WITH_ERRORS`.
+
+### المسار المعتمد للموجات القادمة (`Database-First`)
+1. **الموجة `2A`:** `P02 Blnk` + `P03 Formance` + `P04 Beancount` + `P09 Dual-Basis` *(كلها مع تدقيق `Gemini Carbon High`!)*
+2. **الموجة `2B`:** `P06 GoRules ZEN` + `P05 Frappe/IOF`
+3. **الموجة `2C`:** `P10 Metabase/Superset BI` + `P08 Mifos X UI` + `Command RPC Gateway`
+4. **الموجة `2D` (مسك الختام):** `P07 Odoo / OCA` *(مقارنة النضج الكلية مع `PostgreSQL`)*
