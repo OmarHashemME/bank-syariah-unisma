@@ -267,11 +267,11 @@ BEGIN
     RAISE NOTICE 'PASS CHECK 6 [P1-01] (Cross-entity RAK blocked + USD FX conversion exact LCY=160M)';
 
     -- CHECK 7 [P1-02]: Non-delta account blocked on EXT_AAOIFI + standalone overlay reversal blocked
-    INSERT INTO accounting.gl_journal_batches (ledger_code, posting_date, value_date, business_date, idempotency_key, source_module, status, maker_id, checker_id, description)
-    VALUES ('EXT_AAOIFI', v_b_date, v_b_date, v_b_date, 't19b-ext-nd', 'TEST', 'POSTED', 'm19b', 'c19b', 'Non-delta test')
-    RETURNING batch_id INTO v_b1;
     v_raised := FALSE;
     BEGIN
+        INSERT INTO accounting.gl_journal_batches (ledger_code, posting_date, value_date, business_date, idempotency_key, source_module, status, maker_id, checker_id, description)
+        VALUES ('EXT_AAOIFI', v_b_date, v_b_date, v_b_date, 't19b-ext-nd', 'TEST', 'POSTED', 'm19b', 'c19b', 'Non-delta test')
+        RETURNING batch_id INTO v_b1;
         INSERT INTO accounting.gl_journal_lines (batch_id, line_no, office_code, gl_account_id, currency_code, amount_minor, lcy_amount_minor)
         VALUES (v_b1, 1, 'KCP-MLG-DINOYO', v_waqf_id, 'IDR', 1000, 1000);
     EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%EXT_LEDGER_REQUIRES_DELTA_CAPABLE%' THEN v_raised := TRUE; ELSE RAISE; END IF; END;
@@ -351,6 +351,10 @@ BEGIN
     INSERT INTO accounting.gl_journal_batches (ledger_code, posting_date, value_date, business_date, approved_at, idempotency_key, source_module, status, maker_id, checker_id, description)
     VALUES ('BASE_0L', v_b_date, v_b_date, v_b_date, TIMESTAMPTZ '1999-01-01 00:00:00+00', 't19b-app-spoof', 'TEST', 'POSTED', 'm19b', 'c19b', 'Spoof approved_at')
     RETURNING batch_id, recorded_at, approved_at INTO v_b1, v_rec_at, v_app_at;
+    INSERT INTO accounting.gl_journal_lines (batch_id, line_no, office_code, gl_account_id, currency_code, amount_minor, lcy_amount_minor)
+    VALUES
+        (v_b1, 1, 'KCP-MLG-DINOYO', v_cash_id, 'IDR',  1000,  1000),
+        (v_b1, 2, 'KCP-MLG-DINOYO', v_wad_id,  'IDR', -1000, -1000);
     IF v_app_at <> v_rec_at THEN RAISE EXCEPTION 'CHECK_12a_FAIL: spoofed approved_at accepted (%) <> recorded_at (%)', v_app_at, v_rec_at; END IF;
 
     v_raised := FALSE;
@@ -369,7 +373,69 @@ BEGIN
     IF v_cnt <> 1 THEN RAISE EXCEPTION 'CHECK_12d_FAIL: trg_fin_txn_verify_gl_ref missing on financing.contract_transactions!'; END IF;
     RAISE NOTICE 'PASS CHECK 12 [P1-07 + P1-08 + P2-02] (approved_at unspoofable, blank checker blocked, SA TAZIR blocked, fin_txn bridge active)';
 
-    RAISE NOTICE '=== SLICE 019b VERIFY COMPLETE: 12/12 WAVE 2A-1 DOUBLE-SEAL CHECKS PASSED ===';
+    -- CHECK 13 [NEW-P1-01 + NEW-P1-02 + NEW-P2-01 + NEW-P2-02]: Carbon 99/100 final delta proof!
+    -- 13a: Prior-day 263100 reversal with DEFAULT p_at_effective_date = TRUE in open period MUST FAIL!
+    SELECT accounting.fn_post_from_template('SOCIAL_WAQF_PERPETUAL_ENDOWMENT', 't19b-wqf-open-old', 'KCP-MLG-DINOYO', 'IDR', '{"amount_minor": 500000}'::jsonb, '{}'::jsonb, v_b_date - 1, v_b_date - 1, 'm19b', 'c19b') INTO v_b1;
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+    v_raised := FALSE;
+    BEGIN
+        PERFORM accounting.fn_reverse_gl_batch(v_b1, 't19b-wqf-open-drain', 'm19b', 'c19b', 'Backdate open-period drain', TRUE);
+        SET CONSTRAINTS ALL IMMEDIATE;
+    EXCEPTION WHEN OTHERS THEN
+        IF SQLERRM LIKE '%WAQF_CORPUS_LOT_LOCKED%' THEN v_raised := TRUE; ELSE RAISE; END IF;
+    END;
+    SET CONSTRAINTS ALL DEFERRED;
+    IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_13a_FAIL: open-period backdated 263100 reversal with p_at_effective_date=TRUE allowed!'; END IF;
+
+    -- 13b: service_role has EXECUTE on volume/inflight/lineage helpers & posts via RPC cleanly (no 42501!)
+    IF NOT (
+        has_function_privilege('service_role', 'accounting.fn_apply_line_to_gl_volume(text,text,bigint,text,text,bigint)', 'EXECUTE')
+        AND has_function_privilege('service_role', 'accounting.fn_adjust_inflight_volumes(jsonb,smallint)', 'EXECUTE')
+        AND has_function_privilege('service_role', 'accounting.fn_apply_line_to_fund_lineage(text,bigint,bigint,text,bigint,text,text,bigint,date,text,text)', 'EXECUTE')
+    ) THEN
+        RAISE EXCEPTION 'CHECK_13b_FAIL: service_role missing EXECUTE on GL volume/inflight/lineage helpers!';
+    END IF;
+    SET LOCAL ROLE service_role;
+    PERFORM accounting.fn_post_from_template(
+        'FUNDING_WADIAH_DEPOSIT', 't19b-srv-rpc', 'KCP-MLG-DINOYO', 'IDR',
+        '{"amount_minor": 25000}'::jsonb, '{"product_control_gl_code": "211100"}'::jsonb,
+        v_b_date, v_b_date, 'm19b', 'c19b'
+    );
+    RESET ROLE;
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+
+    -- 13c: Multi-leg non-integer FX (USD at 31751/2 = 15875.50) balances LCY to exact 0!
+    SELECT accounting.fn_post_from_template(
+        'MUDHARABAH_PROFIT_SHARING_RATIONAL', 't19b-fx-3leg', 'KCP-MLG-DINOYO', 'USD',
+        '{"profit_pool_minor": 100}'::jsonb, '{"fx_rate_num": 31751, "fx_rate_denom": 2}'::jsonb,
+        v_b_date, v_b_date, 'm19b', 'c19b'
+    ) INTO v_b1;
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+    SELECT SUM(lcy_amount_minor) INTO v_sum FROM accounting.gl_journal_lines WHERE batch_id = v_b1;
+    IF v_sum <> 0 THEN RAISE EXCEPTION 'CHECK_13c_FAIL: multi-leg non-integer FX lcy sum % <> 0!', v_sum; END IF;
+
+    -- 13d: Reversing a batch with TWO identical -100 lines on 262100 cleanly cancels BOTH lots!
+    INSERT INTO accounting.gl_journal_batches (ledger_code, posting_date, value_date, business_date, idempotency_key, source_module, status, maker_id, checker_id, description)
+    VALUES ('BASE_0L', v_b_date, v_b_date, v_b_date, 't19b-dup-100', 'social_finance', 'POSTED', 'm19b', 'c19b', 'Two identical -100 charity lines')
+    RETURNING batch_id INTO v_b1;
+    INSERT INTO accounting.gl_journal_lines (batch_id, line_no, office_code, gl_account_id, currency_code, amount_minor, lcy_amount_minor, fund_pool_code, open_item_ref)
+    VALUES
+        (v_b1, 1, 'KCP-MLG-DINOYO', v_cash_id,    'IDR',  200,  200, 'SOCIAL_FUND', 'DUP-C'),
+        (v_b1, 2, 'KCP-MLG-DINOYO', v_charity_id, 'IDR', -100, -100, 'SOCIAL_FUND', 'DUP-1'),
+        (v_b1, 3, 'KCP-MLG-DINOYO', v_charity_id, 'IDR', -100, -100, 'SOCIAL_FUND', 'DUP-2');
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+    PERFORM accounting.fn_reverse_gl_batch(v_b1, 't19b-dup-100-rev', 'm19b', 'c19b', 'Cancel duplicate identical lots', TRUE);
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+    SELECT COUNT(*) INTO v_cnt FROM accounting.gl_fund_lots WHERE origin_batch_id = v_b1 AND lot_status = 'EXHAUSTED';
+    IF v_cnt <> 2 THEN RAISE EXCEPTION 'CHECK_13d_FAIL: expected both duplicate lots EXHAUSTED, got %', v_cnt; END IF;
+    RAISE NOTICE 'PASS CHECK 13 [NEW-P1-01 + NEW-P1-02 + NEW-P2-01 + NEW-P2-02] (263100 dual-clock lock, service_role GL OK, 3-leg FX LCY=0, dup-lot reversal OK)';
+
+    RAISE NOTICE '=== SLICE 019b VERIFY COMPLETE: 13/13 WAVE 2A-1 DOUBLE-SEAL CHECKS PASSED ===';
 END;
 $$;
 

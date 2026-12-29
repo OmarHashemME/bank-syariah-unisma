@@ -467,6 +467,18 @@ DECLARE
     v_rak_lcy       BIGINT;
     v_open_ref      TEXT := COALESCE(p_open_item_prefix, 'RAK:' || p_template_code);
     v_sorted_lines  JSONB;
+    v_fx_grp        RECORD;
+    v_fx_dr_tot     BIGINT;
+    v_fx_cr_tot     BIGINT;
+    v_fx_lcy_tot    BIGINT;
+    v_fx_dr_arr     JSONB;
+    v_fx_cr_arr     JSONB;
+    v_fx_dr_in      JSONB;
+    v_fx_cr_in      JSONB;
+    v_fx_rebuilt    JSONB;
+    v_fx_elem       JSONB;
+    v_fx_idx        INT;
+    v_fx_alloc      BIGINT;
 BEGIN
     SELECT o.jurisdiction_code, o.legal_entity_code, le.base_currency_code
     INTO v_jurisdiction, v_origin_entity, v_base_ccy
@@ -702,6 +714,77 @@ BEGIN
             END IF;
         END IF;
     END LOOP;
+
+    -- NEW-P2-01: Hamilton-balance lcy_amount_minor for self-balanced non-LCY offices (zero penny drift!)
+    IF p_currency_code <> v_base_ccy THEN
+        v_fx_rebuilt := '[]'::jsonb;
+        FOR v_fx_grp IN
+            SELECT x->>'office_code' AS off_code,
+                   SUM(CASE WHEN (x->>'amount_minor')::BIGINT > 0 THEN (x->>'amount_minor')::BIGINT ELSE 0 END)::BIGINT AS dr_tot,
+                   SUM(CASE WHEN (x->>'amount_minor')::BIGINT < 0 THEN -(x->>'amount_minor')::BIGINT ELSE 0 END)::BIGINT AS cr_tot
+            FROM jsonb_array_elements(v_lines) x
+            GROUP BY x->>'office_code'
+            ORDER BY off_code ASC
+        LOOP
+            IF v_fx_grp.dr_tot = v_fx_grp.cr_tot AND v_fx_grp.dr_tot > 0 THEN
+                v_fx_lcy_tot := (
+                    pg_catalog.div(v_fx_grp.dr_tot::NUMERIC * v_fx_num, v_fx_denom)
+                    + CASE WHEN 2 * pg_catalog.mod(v_fx_grp.dr_tot::NUMERIC * v_fx_num, v_fx_denom) >= v_fx_denom THEN 1 ELSE 0 END
+                )::BIGINT;
+                v_fx_dr_arr := '[]'::jsonb;
+                v_fx_cr_arr := '[]'::jsonb;
+                v_fx_dr_in  := '[]'::jsonb;
+                v_fx_cr_in  := '[]'::jsonb;
+
+                FOR v_fx_elem IN
+                    SELECT value FROM jsonb_array_elements(v_lines) value
+                    WHERE value->>'office_code' = v_fx_grp.off_code
+                LOOP
+                    IF (v_fx_elem->>'amount_minor')::BIGINT > 0 THEN
+                        v_fx_dr_arr := v_fx_dr_arr || v_fx_elem;
+                    ELSE
+                        v_fx_cr_arr := v_fx_cr_arr || v_fx_elem;
+                    END IF;
+                END LOOP;
+
+                FOR v_fx_idx IN 1 .. jsonb_array_length(v_fx_dr_arr) LOOP
+                    v_fx_dr_in := v_fx_dr_in || jsonb_build_object(
+                        'leg_no', v_fx_idx,
+                        'ratio_num', ((v_fx_dr_arr -> (v_fx_idx - 1))->>'amount_minor')::BIGINT,
+                        'ratio_denom', v_fx_grp.dr_tot
+                    );
+                END LOOP;
+                FOR v_fx_idx IN 1 .. jsonb_array_length(v_fx_dr_arr) LOOP
+                    SELECT allocated_minor INTO v_fx_alloc
+                    FROM accounting.fn_allocate_rational_hamilton(v_fx_lcy_tot, v_fx_dr_in)
+                    WHERE leg_no = v_fx_idx;
+                    v_fx_rebuilt := v_fx_rebuilt || jsonb_set(v_fx_dr_arr -> (v_fx_idx - 1), '{lcy_amount_minor}', to_jsonb(v_fx_alloc));
+                END LOOP;
+
+                FOR v_fx_idx IN 1 .. jsonb_array_length(v_fx_cr_arr) LOOP
+                    v_fx_cr_in := v_fx_cr_in || jsonb_build_object(
+                        'leg_no', v_fx_idx,
+                        'ratio_num', -(((v_fx_cr_arr -> (v_fx_idx - 1))->>'amount_minor')::BIGINT),
+                        'ratio_denom', v_fx_grp.cr_tot
+                    );
+                END LOOP;
+                FOR v_fx_idx IN 1 .. jsonb_array_length(v_fx_cr_arr) LOOP
+                    SELECT -allocated_minor INTO v_fx_alloc
+                    FROM accounting.fn_allocate_rational_hamilton(v_fx_lcy_tot, v_fx_cr_in)
+                    WHERE leg_no = v_fx_idx;
+                    v_fx_rebuilt := v_fx_rebuilt || jsonb_set(v_fx_cr_arr -> (v_fx_idx - 1), '{lcy_amount_minor}', to_jsonb(v_fx_alloc));
+                END LOOP;
+            ELSE
+                FOR v_fx_elem IN
+                    SELECT value FROM jsonb_array_elements(v_lines) value
+                    WHERE value->>'office_code' = v_fx_grp.off_code
+                LOOP
+                    v_fx_rebuilt := v_fx_rebuilt || v_fx_elem;
+                END LOOP;
+            END IF;
+        END LOOP;
+        v_lines := v_fx_rebuilt;
+    END IF;
 
     -- Automatic Hub-and-Spoke RAK Clearing Injection (same legal entity & jurisdiction only!)
     SELECT COUNT(DISTINCT x->>'office_code') INTO v_distinct_offs
@@ -1017,6 +1100,11 @@ DECLARE
     v_cr_map       JSONB;
     v_off_dr_tot   BIGINT;
     v_off_cr_tot   BIGINT;
+    v_off_lcy_dr   BIGINT;
+    v_off_lcy_cr   BIGINT;
+    v_off_lcy_cmt  BIGINT;
+    v_dr_lcy_legs  JSONB;
+    v_cr_lcy_legs  JSONB;
     v_off_commit   BIGINT;
     v_idx          INT;
     v_leg          JSONB;
@@ -1053,23 +1141,30 @@ BEGIN
         FROM jsonb_array_elements(v_hold.remaining_legs_json) x
         ORDER BY off_code ASC, ccy ASC
     LOOP
-        v_off_dr_tot := 0;
-        v_off_cr_tot := 0;
-        v_dr_legs    := '[]'::jsonb;
-        v_cr_legs    := '[]'::jsonb;
-        v_dr_map     := '[]'::jsonb;
-        v_cr_map     := '[]'::jsonb;
+        v_off_dr_tot  := 0;
+        v_off_cr_tot  := 0;
+        v_off_lcy_dr  := 0;
+        v_off_lcy_cr  := 0;
+        v_dr_legs     := '[]'::jsonb;
+        v_cr_legs     := '[]'::jsonb;
+        v_dr_lcy_legs := '[]'::jsonb;
+        v_cr_lcy_legs := '[]'::jsonb;
+        v_dr_map      := '[]'::jsonb;
+        v_cr_map      := '[]'::jsonb;
 
         FOR v_leg IN
             SELECT value FROM jsonb_array_elements(v_hold.remaining_legs_json) value
             WHERE value->>'office_code' = v_grp.off_code AND value->>'currency_code' = v_grp.ccy
         LOOP
             v_rem_amt := (v_leg->>'amount_minor')::BIGINT;
+            v_rem_lcy := COALESCE((v_leg->>'lcy_amount_minor')::BIGINT, v_rem_amt);
             IF v_rem_amt > 0 THEN
                 v_off_dr_tot := v_off_dr_tot + v_rem_amt;
+                v_off_lcy_dr := v_off_lcy_dr + v_rem_lcy;
                 v_dr_map := v_dr_map || v_leg;
             ELSIF v_rem_amt < 0 THEN
                 v_off_cr_tot := v_off_cr_tot + (-v_rem_amt);
+                v_off_lcy_cr := v_off_lcy_cr + (-v_rem_lcy);
                 v_cr_map := v_cr_map || v_leg;
             END IF;
         END LOOP;
@@ -1080,22 +1175,31 @@ BEGIN
         END IF;
 
         IF v_is_final THEN
-            v_off_commit := v_off_dr_tot;
+            v_off_commit  := v_off_dr_tot;
+            v_off_lcy_cmt := v_off_lcy_dr;
         ELSE
             v_off_commit := (
                 pg_catalog.div(v_off_dr_tot::NUMERIC * v_commit::NUMERIC, v_hold.remaining_amount_minor::NUMERIC)
                 + CASE WHEN 2 * pg_catalog.mod(v_off_dr_tot::NUMERIC * v_commit::NUMERIC, v_hold.remaining_amount_minor::NUMERIC) >= v_hold.remaining_amount_minor::NUMERIC THEN 1 ELSE 0 END
             )::BIGINT;
+            v_off_lcy_cmt := CASE
+                WHEN v_off_lcy_dr = v_off_dr_tot AND v_off_lcy_cr = v_off_cr_tot THEN v_off_commit
+                ELSE (
+                    pg_catalog.div(v_off_lcy_dr::NUMERIC * v_off_commit::NUMERIC, v_off_dr_tot::NUMERIC)
+                    + CASE WHEN 2 * pg_catalog.mod(v_off_lcy_dr::NUMERIC * v_off_commit::NUMERIC, v_off_dr_tot::NUMERIC) >= v_off_dr_tot::NUMERIC THEN 1 ELSE 0 END
+                )::BIGINT
+            END;
         END IF;
 
-        -- Build Hamilton inputs for DR legs
+        -- Build Hamilton inputs for DR legs (amount & LCY independently balanced!)
         FOR v_idx IN 1 .. jsonb_array_length(v_dr_map) LOOP
             v_leg := v_dr_map -> (v_idx - 1);
-            v_dr_legs := v_dr_legs || jsonb_build_object(
-                'leg_no', v_idx,
-                'ratio_num', (v_leg->>'amount_minor')::BIGINT,
-                'ratio_denom', v_off_dr_tot
-            );
+            v_rem_amt := (v_leg->>'amount_minor')::BIGINT;
+            v_rem_lcy := COALESCE((v_leg->>'lcy_amount_minor')::BIGINT, v_rem_amt);
+            v_dr_legs := v_dr_legs || jsonb_build_object('leg_no', v_idx, 'ratio_num', v_rem_amt, 'ratio_denom', v_off_dr_tot);
+            IF v_off_lcy_dr > 0 THEN
+                v_dr_lcy_legs := v_dr_lcy_legs || jsonb_build_object('leg_no', v_idx, 'ratio_num', v_rem_lcy, 'ratio_denom', v_off_lcy_dr);
+            END IF;
         END LOOP;
         FOR v_idx IN 1 .. jsonb_array_length(v_dr_map) LOOP
             v_leg := v_dr_map -> (v_idx - 1);
@@ -1108,9 +1212,13 @@ BEGIN
                 SELECT allocated_minor INTO v_leg_commit
                 FROM accounting.fn_allocate_rational_hamilton(v_off_commit, v_dr_legs)
                 WHERE leg_no = v_idx;
-                v_lcy_commit := CASE WHEN v_rem_lcy = v_rem_amt THEN v_leg_commit ELSE (
-                    pg_catalog.div(v_rem_lcy::NUMERIC * v_leg_commit::NUMERIC, v_rem_amt::NUMERIC)
-                )::BIGINT END;
+                IF v_off_lcy_dr = v_off_dr_tot AND v_off_lcy_cr = v_off_cr_tot THEN
+                    v_lcy_commit := v_leg_commit;
+                ELSE
+                    SELECT allocated_minor INTO v_lcy_commit
+                    FROM accounting.fn_allocate_rational_hamilton(v_off_lcy_cmt, v_dr_lcy_legs)
+                    WHERE leg_no = v_idx;
+                END IF;
             END IF;
             IF v_leg_commit <> 0 THEN
                 v_commit_legs := v_commit_legs || jsonb_set(jsonb_set(v_leg, '{amount_minor}', to_jsonb(v_leg_commit)), '{lcy_amount_minor}', to_jsonb(v_lcy_commit));
@@ -1120,14 +1228,15 @@ BEGIN
             END IF;
         END LOOP;
 
-        -- Build Hamilton inputs for CR legs
+        -- Build Hamilton inputs for CR legs (amount & LCY independently balanced!)
         FOR v_idx IN 1 .. jsonb_array_length(v_cr_map) LOOP
             v_leg := v_cr_map -> (v_idx - 1);
-            v_cr_legs := v_cr_legs || jsonb_build_object(
-                'leg_no', v_idx,
-                'ratio_num', -(v_leg->>'amount_minor')::BIGINT,
-                'ratio_denom', v_off_cr_tot
-            );
+            v_rem_amt := -(v_leg->>'amount_minor')::BIGINT;
+            v_rem_lcy := -COALESCE((v_leg->>'lcy_amount_minor')::BIGINT, (v_leg->>'amount_minor')::BIGINT);
+            v_cr_legs := v_cr_legs || jsonb_build_object('leg_no', v_idx, 'ratio_num', v_rem_amt, 'ratio_denom', v_off_cr_tot);
+            IF v_off_lcy_cr > 0 THEN
+                v_cr_lcy_legs := v_cr_lcy_legs || jsonb_build_object('leg_no', v_idx, 'ratio_num', v_rem_lcy, 'ratio_denom', v_off_lcy_cr);
+            END IF;
         END LOOP;
         FOR v_idx IN 1 .. jsonb_array_length(v_cr_map) LOOP
             v_leg := v_cr_map -> (v_idx - 1);
@@ -1140,9 +1249,13 @@ BEGIN
                 SELECT -allocated_minor INTO v_leg_commit
                 FROM accounting.fn_allocate_rational_hamilton(v_off_commit, v_cr_legs)
                 WHERE leg_no = v_idx;
-                v_lcy_commit := CASE WHEN v_rem_lcy = v_rem_amt THEN v_leg_commit ELSE -(
-                    pg_catalog.div((-v_rem_lcy)::NUMERIC * (-v_leg_commit)::NUMERIC, (-v_rem_amt)::NUMERIC)
-                )::BIGINT END;
+                IF v_off_lcy_dr = v_off_dr_tot AND v_off_lcy_cr = v_off_cr_tot THEN
+                    v_lcy_commit := v_leg_commit;
+                ELSE
+                    SELECT -allocated_minor INTO v_lcy_commit
+                    FROM accounting.fn_allocate_rational_hamilton(v_off_lcy_cmt, v_cr_lcy_legs)
+                    WHERE leg_no = v_idx;
+                END IF;
             END IF;
             IF v_leg_commit <> 0 THEN
                 v_commit_legs := v_commit_legs || jsonb_set(jsonb_set(v_leg, '{amount_minor}', to_jsonb(v_leg_commit)), '{lcy_amount_minor}', to_jsonb(v_lcy_commit));
@@ -1347,7 +1460,10 @@ AS $$
 DECLARE
     v_acc               RECORD;
     v_batch_rev_id      BIGINT;
+    v_rev_biz_date      DATE;
     v_orig_post_date    DATE;
+    v_orig_biz_date     DATE;
+    v_jurisdiction      TEXT;
     v_orig_line_id      BIGINT;
     v_line_no           SMALLINT;
     v_is_inflow         BOOLEAN;
@@ -1382,21 +1498,25 @@ BEGIN
     END IF;
     v_mag := abs(p_amount_minor);
 
-    SELECT reverses_batch_id INTO v_batch_rev_id
+    SELECT reverses_batch_id, business_date INTO v_batch_rev_id, v_rev_biz_date
     FROM accounting.gl_journal_batches
     WHERE batch_id = p_batch_id;
 
     -- ========================================================================
-    -- REVERSAL PATH (P0-03): Never cannibalize old FIFO lots or reset 354d Haul!
+    -- REVERSAL PATH (P0-03 + NEW-P1-01 + NEW-P2-02): Exact reversal matching & dual-clock lock!
     -- ========================================================================
     IF v_batch_rev_id IS NOT NULL THEN
         IF EXISTS (SELECT 1 FROM accounting.gl_fund_lot_allocations WHERE consuming_line_id = p_line_id) THEN
             RETURN;
         END IF;
 
-        SELECT posting_date INTO v_orig_post_date
+        SELECT posting_date, business_date INTO v_orig_post_date, v_orig_biz_date
         FROM accounting.gl_journal_batches
         WHERE batch_id = v_batch_rev_id;
+
+        SELECT jurisdiction_code INTO v_jurisdiction
+        FROM ref_data.offices
+        WHERE office_code = p_office_code;
 
         SELECT line_no INTO v_line_no
         FROM accounting.gl_journal_lines
@@ -1410,6 +1530,16 @@ BEGIN
           AND l.currency_code = p_currency_code
           AND l.fund_pool_code = p_fund_pool_code
           AND l.amount_minor = -p_amount_minor
+          AND (v_is_inflow OR NOT EXISTS (
+              SELECT 1 FROM accounting.gl_fund_lots fl
+              JOIN accounting.gl_fund_lot_allocations fla ON fla.lot_id = fl.lot_id
+              WHERE fl.origin_line_id = l.line_id AND fla.policy_applied = 'REVERSAL_CANCEL'
+          ))
+          AND (NOT v_is_inflow OR NOT EXISTS (
+              SELECT 1 FROM accounting.gl_fund_lot_allocations o
+              JOIN accounting.gl_fund_lot_allocations r ON r.reverses_allocation_id = o.allocation_id
+              WHERE o.consuming_line_id = l.line_id
+          ))
         ORDER BY CASE WHEN l.line_no = v_line_no THEN 0 ELSE 1 END, l.line_id ASC
         LIMIT 1;
 
@@ -1419,10 +1549,12 @@ BEGIN
         END IF;
 
         IF NOT v_is_inflow THEN
-            -- Reversing an INFLOW: cancel ONLY the exact lot created by v_orig_line_id!
-            IF v_acc.lineage_policy = 'LOCKED_CORPUS' AND p_posting_date <> v_orig_post_date THEN
-                RAISE EXCEPTION 'GL_NORMAL_BALANCE_FLOOR_BREACHED: WAQF_CORPUS_LOT_LOCKED: perpetual % lot cannot be reversed after endowment date (% <> %).',
-                    v_acc.gl_code, p_posting_date, v_orig_post_date;
+            -- NEW-P1-01: Dual-clock anti-backdate check on 263100 Perpetual Cash Waqf!
+            IF v_acc.lineage_policy = 'LOCKED_CORPUS'
+               AND (p_posting_date <> v_orig_post_date
+                    OR GREATEST(v_rev_biz_date, ref_data.fn_current_business_date(v_jurisdiction)) > LEAST(v_orig_post_date, v_orig_biz_date)) THEN
+                RAISE EXCEPTION 'GL_NORMAL_BALANCE_FLOOR_BREACHED: WAQF_CORPUS_LOT_LOCKED: perpetual % lot cannot be reversed after endowment date (orig=%, rev=%, biz=%).',
+                    v_acc.gl_code, v_orig_post_date, p_posting_date, GREATEST(v_rev_biz_date, ref_data.fn_current_business_date(v_jurisdiction));
             END IF;
 
             SELECT * INTO v_lot
@@ -2189,10 +2321,11 @@ LANGUAGE plpgsql
 SET search_path = accounting, social_finance, treasury, pg_catalog
 AS $$
 DECLARE
-    v_batch_ref BIGINT;
-    v_office    TEXT := NULL;
-    v_ccy       TEXT := NULL;
-    v_is_rev    BOOLEAN := FALSE;
+    v_batch_ref           BIGINT;
+    v_office              TEXT := NULL;
+    v_ccy                 TEXT := NULL;
+    v_is_rev              BOOLEAN := FALSE;
+    v_is_admin_nopost     BOOLEAN := FALSE;
 BEGIN
     IF TG_TABLE_SCHEMA = 'financing' AND TG_TABLE_NAME = 'contract_transactions' THEN
         v_batch_ref := NEW.gl_batch_ref;
@@ -2211,14 +2344,18 @@ BEGIN
         FROM social_finance.custodial_funds
         WHERE fund_id = NEW.fund_id;
     ELSIF TG_TABLE_SCHEMA = 'treasury' AND TG_TABLE_NAME = 'shareholder_transactions' THEN
-        v_batch_ref := NEW.gl_batch_ref_id;
-        v_is_rev    := (NEW.reverses_txn_id IS NOT NULL);
+        v_batch_ref       := NEW.gl_batch_ref_id;
+        v_is_rev          := (NEW.reverses_txn_id IS NOT NULL);
+        v_is_admin_nopost := (NEW.txn_type IN ('SUBSCRIPTION_REQUEST', 'SUBSCRIPTION_REJECT'));
         SELECT office_code, currency_code INTO v_office, v_ccy
         FROM treasury.shareholder_accounts
         WHERE share_account_id = NEW.share_account_id;
     END IF;
 
     IF v_batch_ref IS NULL THEN
+        IF v_is_admin_nopost THEN
+            RETURN NEW;
+        END IF;
         IF COALESCE(current_setting('accounting.require_subledger_gl_post', true), 'off') = 'on' THEN
             RAISE EXCEPTION 'GL_POSTING_REQUIRED_IN_STRICT_MODE: %.% requires non-null GL batch reference.',
                 TG_TABLE_SCHEMA, TG_TABLE_NAME;
@@ -3073,6 +3210,7 @@ BEGIN
     FROM treasury.shareholder_transactions st
     JOIN treasury.shareholder_accounts sa ON sa.share_account_id = st.share_account_id
     WHERE sa.office_code = p_office_code AND sa.currency_code = p_currency_code
+      AND st.txn_type NOT IN ('SUBSCRIPTION_REQUEST', 'SUBSCRIPTION_REJECT')
       AND st.business_date <= v_as_of AND st.gl_batch_ref_id IS NULL;
     IF v_unp_cnt > 0 THEN
         v_exc_cnt := v_exc_cnt + 1;
@@ -3149,8 +3287,14 @@ $$;
 -- P3-01: Function EXECUTE hygiene & bilingual Arabic/English comments on all 15 Wave 2A-1 tables
 REVOKE ALL ON FUNCTION accounting.fn_apply_line_to_gl_volume(TEXT, TEXT, BIGINT, TEXT, TEXT, BIGINT)
     FROM PUBLIC, anon, authenticated, app_core_runtime, dba_maint_group;
+GRANT EXECUTE ON FUNCTION accounting.fn_apply_line_to_gl_volume(TEXT, TEXT, BIGINT, TEXT, TEXT, BIGINT)
+    TO service_role, postgres;
+
 REVOKE ALL ON FUNCTION accounting.fn_adjust_inflight_volumes(JSONB, SMALLINT)
     FROM PUBLIC, anon, authenticated, app_core_runtime, dba_maint_group;
+GRANT EXECUTE ON FUNCTION accounting.fn_adjust_inflight_volumes(JSONB, SMALLINT)
+    TO service_role, postgres;
+
 REVOKE ALL ON FUNCTION accounting.fn_trg_evaluate_gl_balance_monitors()
     FROM PUBLIC, anon, authenticated, app_core_runtime, dba_maint_group;
 
