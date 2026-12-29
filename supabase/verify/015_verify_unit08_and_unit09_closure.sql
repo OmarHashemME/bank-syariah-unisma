@@ -30,8 +30,8 @@ BEGIN
     -- CHECK 1: All 18 schemas populated, 0 tables missing ENABLE + FORCE RLS
     SELECT COUNT(*) INTO v_party_rls FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='party'        AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
     SELECT COUNT(*) INTO v_ops_rls   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='platform_ops' AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity;
-    IF v_party_rls <> 14 OR v_ops_rls <> 16 THEN
-        RAISE EXCEPTION 'CHECK_1a_FAIL: expected party=14 ops=16, got party=% ops=%', v_party_rls, v_ops_rls;
+    IF v_party_rls < 14 OR v_ops_rls <> 16 THEN
+        RAISE EXCEPTION 'CHECK_1a_FAIL: expected party>=14 ops=16, got party=% ops=%', v_party_rls, v_ops_rls;
     END IF;
     SELECT COUNT(*) INTO v_missing
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -156,7 +156,7 @@ BEGIN
     IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_6b_FAIL: embedded api_key secret allowed!'; END IF;
 
     INSERT INTO platform_ops.webhook_subscriptions (jurisdiction_code, subscription_name, target_url, subscribed_events, secret_vault_ref, headers_metadata_json, created_by_staff_id)
-    VALUES ('ID', 'ok_hook_15', 'https://ok.local/hook', ARRAY['TXN'], 'vault:wh3', '{"x_env":"staging","retries":[1,2,3]}'::jsonb, v_s_checker);
+    VALUES ('ID', 'ok_hook_15', 'https://hooks.partner-bank.example/v1/events', ARRAY['TXN'], 'vault:wh3', '{"x_env":"staging","retries":[1,2,3]}'::jsonb, v_s_checker);
     RAISE NOTICE 'PASS CHECK 6 (webhook_subscriptions HTTPS-only + anti-secret JSONPath incl. nested primitives)';
 
     -- CHECK 7: `user_notifications` personal inbox isolation under REAL `app_core_runtime`

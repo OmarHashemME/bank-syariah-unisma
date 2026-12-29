@@ -474,3 +474,29 @@
   - اعتماد **فترة التجربة المبنية على HR (`PROBATION_L1 / L2`) + الإجازة الإجبارية المتصلة (`Cuti Wajib`) + الإنابة المؤقتة (`Plt/Pjs` بـ `tstzrange`)** + **`DENY` يغلب `ALLOW`**.
   - اعتماد **خزنة `PII` المعزولة** مع `SECURITY BARRIER + SECURITY INVOKER` ودالة تحقق `TRUE/FALSE` مسجّلة لـ **`Nama Ibu Kandung`**.
   - تفعيل سياسات **`RESTRICTIVE + PERMISSIVE RLS`** (مع تغليف `(SELECT current_setting(...))` لـ `InitPlan Caching` واستخدام `SET LOCAL` مع `Supavisor :6543`) بعد فحص صلاحيات `CREATE ROLE / pg_maintain` على Supabase المُدارة.
+
+---
+
+## الختم النهائي لـ `Apache Fineract R01_v2` — **`Slice 017: Carbon Final Seal`** (`2026-12-29`)
+
+**النتيجة:** **`A+ (98.5/100)` — إغلاق رسمي (`FREEZE`) لنواة `R01_v2` على `Supabase PostgreSQL 17.12` (`bss-core-banking`)**  
+**المقاييس الحية المؤكَّدة:** `18 / 18` مخططاً نشطاً | **`245` جدولاً أساسياً** (`party`: `14 → 15` بإضافة `party.party_family_pii_vault`) | **`missing_rls = 0` (`245 / 245` `ENABLE + FORCE RLS`)** | `roles = 80`, `sod = 26`, `offices = 15`, `batch_jobs = 3`, `cob_steps = 15`, `gold_skus = 7` | **`16 / 16` حزمة تحقق خضراء (`002`–`017`) = `142` فحصاً ناجحاً** (`PASS_TOKENS`) دون أي تسريب بيانات اختبارية.
+
+### الثغرات الـ `23` المُغلَقة بالكامل في `017_carbon_final_seal_r01_v2.sql`
+- **`4` حرجة (`P0`):**
+  1. **`P0-01` (`BULLION_QARDH_FINANCING` — `142200`):** تصحيح إشارة الأصل (`DISBURSE` `+`, `REPAY` `-`) ومنع الدفع الزائد ومنع إيداع الحفظ على حساب تمويل القرض.
+  2. **`P0-02` (الوقف النقدي المؤبّد `263100` + `CWLS/AT1`):** منع إنضاج `PERPETUAL_MUABBAD`، قفل الحقول الجوهرية للشهادة، حظر الـ `REVERSAL` على `263100` و`CWLS/AT1` في اليوم التالي، وتوفير مسار شرعي لردّ **`CASH_WAQF_TEMPORARY_MUAQQAT`** عبر `WAQF_MUAQQAT_MATURITY_RETURN`.
+  3. **`P0-03` (`party.party_family_pii_vault`):** عزل بيانات الأسرة الحساسة (`REVOKE ALL FROM app_core_runtime`)، إسقاط `date_of_birth` و`national_id_sha256` غير المملّح من `party_family_members`، وإلزام إخفاء `MOTHER` بـ `[REDACTED_IN_PII_VAULT]` مع منع الحذف.
+  4. **`P0-04` (حفظ الذهب المادي 1:1):** إلزام ربط `bar_id` مملوك/بنفس الحلقة وبوزن `fine_gold_weight_mg` مطابق حرفياً (مثل `9,999 mg` لسبيكة 10 جم 999.9)، وتحويل حالة السبيكة (`IN_VAULT → ALLOCATED_CUSTODY → RELEASED_DELIVERED`) مع منع تزوير `reconciliation_snapshots`.
+- **`8` عالية (`P1-01..P1-08`):** سقف صافي **العامل `<= 12.5%`** وحظر أخذ العامل من زكاة البنك الذاتية (`252100`) وتجميد بنود التوزيع بعد `Hamilton`؛ سدّ منافذ **بيع الدين (`Bai' al-Dayn`)** عبر `ISTISHNA/SALAM/IJARAH_MULTIJASA` واشتراط `tangible_asset_ratio_bps >= 5100` مع `4` أحكام `CLASSICAL_*` واجتياز السوق الماليزي المنظّم (`MY_BNM_SAC`)؛ حظر الإيداعات المعكوسة وقفل العكس بعد الاستهلاك؛ توثيق **`fn_trg_verify_approval_ticket`** مربوطة بالجدول والهدف وبفهارس استخدام لمرة واحدة (`5` partial UNIQUE indexes)؛ سدّ ثغرة الحساب الشقيق (`sibling-account DENY OFFICE`) على `party.parties` ومنع تسريب `party_relationships`؛ جدار `SSRF/headers` وعزل `webhook_subscriptions` على مستوى المؤسسة؛ منع تصادم `-` و`_` في `ltree` لـ `client_groups`؛ وتجميد `custody_ring/sku_code/serial_number` لمنع **غَلق الرهن (`Ghalq al-Rahn`)** وحظر `GOLD_G` في صفقات `Spot T+2`.
+- **`8` متوسطة (`P2-01..P2-08`) + `3` منخفضة (`P3-01..P3-02`):** قفل `lock-in` و`min_units_per_holder`، تصفير الأرصدة الابتدائية عند `INSERT`، التحقق من `GL DETAIL` وتخصيص الأرباح للمؤهلين، إزالة التكرار في عرض `v_social_finance_cibest_impact` مع ربط `valid_period` للاستبيانات، عدم قابلية تعديل محتوى `user_notifications`، تكافؤ `bulk_import_jobs` و`entity_notes`، إضافة `'TREASURY'` لمحرك `COB`، `4` أقفال منع حذف إضافية، **`16` فهرساً** للـ `FK/RLS`، `32` وصف `COMMENT ON TABLE`، وسحب `EXECUTE` من `app_core_runtime` على دوال التوزيع المعدّلة للحالة.
+
+### تصحيحات مطابقة `verify` أثناء الإغلاق
+- **`017_carbon_final_seal_r01_v2.sql`:** تصحيح اسمَي عمودين عند إدراج أحكام `CLASSICAL_*` (`effective_period`, `condition_spec` بدل `valid_period`, `conditions_json`).
+- **ملفات التحقق (`013/014/016/017`):** إعادة `linked_deposit_account_id` لقائمة أعمدة صفَّي `SH13000004/05` في `013`، تمرير `valid_period` يغطي `v_b_date` في `014/016`، تعيين دور `BR_BOSM` للحساب الشقيق `u17_mgr2` وSKU عيار 24 (`99.9%+`) لـ `RAHN` وتوسيع معالج `WAQF_PERPETUAL_CANNOT_MATURE` و`precondition_mode` الصحيح لـ `ISTISHNA/SALAM` في `017`.
+
+### المسار المعتمد للمرحلة التالية (Database-First)
+1. **إكمال الموجات الثلاث لبقية مستودعات المصنع (`9` مستودعات: `P02–P10` + `P07 Odoo`)** كطبقة قاعدة بيانات أولاً قبل الباك إند والواجهة:
+   - **الموجة 2A (الدفتر والمطابقة):** `P02 Blnk` + `P03 Formance` + `P04 Beancount` + `P09 BigCapital/Akaunting`.
+   - **الموجة 2B (القواعد والعمليات والتجارة):** `P06 GoRules ZEN` + `P05 Frappe/IOF` + `P07 Odoo/OCA`.
+   - **الموجة 2C (التحليلات والواجهات):** `P10 BI` + `P08 Mifos X UI` (مع **`Command RPC Gateway` + جسر الترحيل الذري للـ `GL`**).

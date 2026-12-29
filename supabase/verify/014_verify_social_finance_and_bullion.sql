@@ -1,5 +1,6 @@
 -- ============================================================================
 -- VERIFICATION SUITE 014: `social_finance` (10 Tables) + `bullion` (5 Tables)
+-- Updated for Slice 017 target-bound tickets & exact 9999 mg 1:1 bar proof
 -- Wrapped in BEGIN ... ROLLBACK — zero synthetic leaks!
 -- ============================================================================
 
@@ -21,7 +22,11 @@ DECLARE
     v_u_bul       UUID;
     v_u_mgr       UUID;
     v_doc_dps     UUID;
-    v_ticket_ok   UUID;
+    v_tkt_wy      UUID;
+    v_tkt_wqf_bad UUID;
+    v_tkt_qh_bad  UUID;
+    v_tkt_zbatch  UUID;
+    v_tkt_au_lock UUID;
     v_party_d     UUID;
     v_party_s     UUID;
     v_f_zakat     UUID;
@@ -31,6 +36,7 @@ DECLARE
     v_zbatch_id   UUID;
     v_sum         BIGINT;
     v_survey_id   UUID;
+    v_bar_ok      UUID;
     v_b_acct_pen  UUID;
     v_b_acct_qhd  UUID;
     v_b_acct_spt  UUID;
@@ -90,9 +96,17 @@ BEGIN
     VALUES ('ID', 'HO-00', 'ID_FATWA_25Y', 'social_finance', 'dps-14', 'DPS_OPINI', 'bss-worm', 's3://bss/dps14.pdf', 'v1', 'application/pdf', 1024, repeat('4',64), DATE '2051-12-27', v_u_dps) RETURNING document_id INTO v_doc_dps;
 
     INSERT INTO platform_ops.approval_tickets (permission_code, office_code, target_schema, target_table, payload_json, payload_sha256, captured_business_date, captured_epoch_no, required_eyes, maker_user_id, maker_staff_id, status)
-    VALUES ('APPROVE_CIF', 'KCP-MLG-DINOYO', 'social_finance', 'fund_movements', '{"ok":true}'::jsonb, repeat('c',64), v_b_date, 1, 4, v_u_maker, v_s_maker, 'AWAITING_APPROVAL')
-    RETURNING ticket_id INTO v_ticket_ok;
-    UPDATE platform_ops.approval_tickets SET status = 'APPROVED_EXECUTED' WHERE ticket_id = v_ticket_ok;
+    VALUES ('APPROVE_CIF', 'KCP-MLG-DINOYO', 'social_finance', 'fund_movements',          '{"m":1}'::jsonb, repeat('1',64), v_b_date, 1, 4, v_u_checker, v_s_checker, 'AWAITING_APPROVAL') RETURNING ticket_id INTO v_tkt_wy;
+    INSERT INTO platform_ops.approval_tickets (permission_code, office_code, target_schema, target_table, payload_json, payload_sha256, captured_business_date, captured_epoch_no, required_eyes, maker_user_id, maker_staff_id, status)
+    VALUES ('APPROVE_CIF', 'KCP-MLG-DINOYO', 'social_finance', 'fund_movements',          '{"m":2}'::jsonb, repeat('2',64), v_b_date, 1, 4, v_u_checker, v_s_checker, 'AWAITING_APPROVAL') RETURNING ticket_id INTO v_tkt_wqf_bad;
+    INSERT INTO platform_ops.approval_tickets (permission_code, office_code, target_schema, target_table, payload_json, payload_sha256, captured_business_date, captured_epoch_no, required_eyes, maker_user_id, maker_staff_id, status)
+    VALUES ('APPROVE_CIF', 'KCP-MLG-DINOYO', 'social_finance', 'fund_movements',          '{"m":3}'::jsonb, repeat('3',64), v_b_date, 1, 4, v_u_checker, v_s_checker, 'AWAITING_APPROVAL') RETURNING ticket_id INTO v_tkt_qh_bad;
+    INSERT INTO platform_ops.approval_tickets (permission_code, office_code, target_schema, target_table, payload_json, payload_sha256, captured_business_date, captured_epoch_no, required_eyes, maker_user_id, maker_staff_id, status)
+    VALUES ('APPROVE_CIF', 'KCP-MLG-DINOYO', 'social_finance', 'zakat_asnaf_allocations', '{"z":1}'::jsonb, repeat('4',64), v_b_date, 1, 4, v_u_maker,   v_s_maker,   'AWAITING_APPROVAL') RETURNING ticket_id INTO v_tkt_zbatch;
+    INSERT INTO platform_ops.approval_tickets (permission_code, office_code, target_schema, target_table, payload_json, payload_sha256, captured_business_date, captured_epoch_no, required_eyes, maker_user_id, maker_staff_id, status)
+    VALUES ('APPROVE_CIF', 'HO-BULLION-01',  'bullion',        'gold_movements',          '{"g":1}'::jsonb, repeat('5',64), v_b_date, 1, 4, v_u_checker, v_s_checker, 'AWAITING_APPROVAL') RETURNING ticket_id INTO v_tkt_au_lock;
+    UPDATE platform_ops.approval_tickets SET status = 'APPROVED_EXECUTED'
+    WHERE ticket_id IN (v_tkt_wy, v_tkt_wqf_bad, v_tkt_qh_bad, v_tkt_zbatch, v_tkt_au_lock);
 
     INSERT INTO party.parties (cif_no, jurisdiction_code, home_office_code, party_kind, party_roles, legal_name, display_name, kyc_status, activated_on)
     VALUES
@@ -122,19 +136,19 @@ BEGIN
     v_raised := FALSE;
     BEGIN
         INSERT INTO social_finance.fund_movements (fund_id, movement_kind, direction, amount_minor, business_date, approval_ticket_id, idempotency_key, recorded_by_staff_id)
-        VALUES (v_f_waqf, 'MAUQUF_ALAIH_DISBURSEMENT', 'DEBIT', 1000, v_b_date, v_ticket_ok, 'sf-wqf-bad', v_s_maker);
+        VALUES (v_f_waqf, 'MAUQUF_ALAIH_DISBURSEMENT', 'DEBIT', 1000, v_b_date, v_tkt_wqf_bad, 'sf-wqf-bad', v_s_maker);
     EXCEPTION WHEN OTHERS THEN
         IF SQLERRM LIKE '%WAQF_PERPETUAL_PRINCIPAL_INVIOLABLE%' THEN v_raised := TRUE; ELSE RAISE; END IF;
     END;
     IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_2_FAIL: perpetual Cash Waqf principal debit was allowed!'; END IF;
 
     INSERT INTO social_finance.fund_movements (fund_id, movement_kind, direction, amount_minor, business_date, approval_ticket_id, idempotency_key, recorded_by_staff_id)
-    VALUES (v_f_wyield, 'MAUQUF_ALAIH_DISBURSEMENT', 'DEBIT', 200000, v_b_date, v_ticket_ok, 'sf-wy-out', v_s_maker);
+    VALUES (v_f_wyield, 'MAUQUF_ALAIH_DISBURSEMENT', 'DEBIT', 200000, v_b_date, v_tkt_wy, 'sf-wy-out', v_s_maker);
     RAISE NOTICE 'PASS CHECK 2 (Tahbis al-Asl blocked 263100 debit; 263200 yield disbursement passed)';
 
     -- CHECK 3: 8-Asnaf Amil <= 12.5% cap + Hamilton 0-cent sum
     INSERT INTO social_finance.zakat_asnaf_allocations (fund_id, jurisdiction_code, currency_code, distribution_date, total_distributable_minor, approval_ticket_id, dps_approved_by_staff_id)
-    VALUES (v_f_zakat, 'ID', 'IDR', v_b_date, 100, v_ticket_ok, v_s_dps) RETURNING allocation_batch_id INTO v_zbatch_id;
+    VALUES (v_f_zakat, 'ID', 'IDR', v_b_date, 100, v_tkt_zbatch, v_s_dps) RETURNING allocation_batch_id INTO v_zbatch_id;
 
     v_raised := FALSE;
     BEGIN
@@ -158,7 +172,7 @@ BEGIN
     v_raised := FALSE;
     BEGIN
         INSERT INTO social_finance.fund_movements (fund_id, movement_kind, direction, amount_minor, business_date, approval_ticket_id, idempotency_key, recorded_by_staff_id)
-        VALUES (v_f_zakat, 'SOCIAL_QH_DISBURSEMENT', 'DEBIT', 10, v_b_date, v_ticket_ok, 'sf-qh-bad', v_s_maker);
+        VALUES (v_f_zakat, 'SOCIAL_QH_DISBURSEMENT', 'DEBIT', 10, v_b_date, v_tkt_qh_bad, 'sf-qh-bad', v_s_maker);
     EXCEPTION WHEN OTHERS THEN
         IF SQLERRM LIKE '%SOCIAL_QH_POOL_REQUIRED%' THEN v_raised := TRUE; ELSE RAISE; END IF;
     END;
@@ -166,8 +180,8 @@ BEGIN
     RAISE NOTICE 'PASS CHECK 4 (Social QH disbursement blocked outside 262400 pool)';
 
     -- CHECK 5: PPI/CIBEST GIST non-overlap + reporting view
-    INSERT INTO social_finance.impact_surveys (survey_code, jurisdiction_code, methodology, survey_name, description, country_code)
-    VALUES ('CIBEST_ID_2026', 'ID', 'COMBINED_PPI_CIBEST', 'CIBEST + PPI Indonesia', 'Text description fixes Fineract int32 bug!', 'ID')
+    INSERT INTO social_finance.impact_surveys (survey_code, jurisdiction_code, methodology, survey_name, description, country_code, valid_period)
+    VALUES ('CIBEST_ID_2026', 'ID', 'COMBINED_PPI_CIBEST', 'CIBEST + PPI Indonesia', 'Text description fixes Fineract int32 bug!', 'ID', daterange(v_b_date - 30, NULL, '[)'))
     RETURNING survey_id INTO v_survey_id;
 
     INSERT INTO social_finance.impact_lookup_tables (survey_id, lookup_key, score_range, poverty_likelihood_bps, label_text)
@@ -194,7 +208,8 @@ BEGIN
     IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_6a_FAIL: vault bar allowed without BUL_UNIT custodian!'; END IF;
 
     INSERT INTO bullion.vault_inventory_bars (sku_code, serial_number, assay_cert_no, vault_office_code, custody_ring, owner_party_id, custodian_a_staff_id, custodian_b_staff_id, received_on)
-    VALUES ('GOLD_BAR_10G_ANTAM', 'SN-OK-BUL', 'AS-2', 'HO-BULLION-01', 'CUSTOMER_PENITIPAN_OBS_912100', v_party_d, v_s_bul, v_s_checker, v_b_date);
+    VALUES ('GOLD_BAR_10G_ANTAM', 'SN-OK-BUL', 'AS-2', 'HO-BULLION-01', 'CUSTOMER_PENITIPAN_OBS_912100', v_party_d, v_s_bul, v_s_checker, v_b_date)
+    RETURNING bar_id INTO v_bar_ok;
 
     v_raised := FALSE;
     BEGIN
@@ -205,7 +220,7 @@ BEGIN
     IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_6b_FAIL: Penitipan Emas commingled to proprietary!'; END IF;
     RAISE NOTICE 'PASS CHECK 6 (POJK 17/2024 BUL_UNIT enforced + Penitipan commingling BLOCKED)';
 
-    -- CHECK 7: Sarf T+2 spot limit + Bullion Qardh zero fiat markup + non-rehypothecatable pledge lock
+    -- CHECK 7: Real 1:1 9999 mg bar deposit + non-rehypothecatable 912100 + Sarf T+2 + zero gold Riba al-Fadl
     INSERT INTO bullion.custody_accounts (account_no, party_id, office_code, account_kind, control_gl_code, opened_on)
     VALUES
         ('AU91200001', v_party_d, 'KCP-MLG-DINOYO', 'PENITIPAN_ALLOCATED_OBS', '912100', v_b_date - 5),
@@ -215,13 +230,13 @@ BEGIN
     SELECT bullion_account_id INTO v_b_acct_qhd FROM bullion.custody_accounts WHERE account_no = 'AU14220001';
     SELECT bullion_account_id INTO v_b_acct_spt FROM bullion.custody_accounts WHERE account_no = 'AU14210001';
 
-    INSERT INTO bullion.gold_movements (bullion_account_id, movement_kind, direction, fine_weight_mg, business_date, settlement_date, idempotency_key, recorded_by_staff_id)
-    VALUES (v_b_acct_pen, 'PHYSICAL_DEPOSIT_CUSTODY', 'CREDIT', 10000, v_b_date, v_b_date, 'au-dep-1', v_s_bul);
+    INSERT INTO bullion.gold_movements (bullion_account_id, bar_id, movement_kind, direction, fine_weight_mg, business_date, settlement_date, idempotency_key, recorded_by_staff_id)
+    VALUES (v_b_acct_pen, v_bar_ok, 'PHYSICAL_DEPOSIT_CUSTODY', 'CREDIT', 9999, v_b_date, v_b_date, 'au-dep-1', v_s_bul);
 
     v_raised := FALSE;
     BEGIN
         INSERT INTO bullion.gold_movements (bullion_account_id, movement_kind, direction, fine_weight_mg, business_date, settlement_date, approval_ticket_id, idempotency_key, recorded_by_staff_id)
-        VALUES (v_b_acct_pen, 'RAHN_PLEDGE_LOCK', 'DEBIT', 1000, v_b_date, v_b_date, v_ticket_ok, 'au-lock-bad', v_s_bul);
+        VALUES (v_b_acct_pen, 'RAHN_PLEDGE_LOCK', 'DEBIT', 1000, v_b_date, v_b_date, v_tkt_au_lock, 'au-lock-bad', v_s_bul);
     EXCEPTION WHEN OTHERS THEN
         IF SQLERRM LIKE '%BULLION_PENITIPAN_NON_REHYPOTHECATABLE%' THEN v_raised := TRUE; ELSE RAISE; END IF;
     END;
@@ -244,11 +259,11 @@ BEGIN
         IF SQLERRM LIKE '%SHARIA_GOLD_RIBA_FORBIDDEN%' THEN v_raised := TRUE; ELSE RAISE; END IF;
     END;
     IF NOT v_raised THEN RAISE EXCEPTION 'CHECK_7c_FAIL: gold Qardh fiat markup allowed!'; END IF;
-    RAISE NOTICE 'PASS CHECK 7 (Non-rehypothecatable 912100 + Sarf T+2 + zero gold Riba al-Fadl)';
+    RAISE NOTICE 'PASS CHECK 7 (Exact 9999mg bar 1:1 + Non-rehypothecatable 912100 + Sarf T+2 + zero gold Riba al-Fadl)';
 
-    -- CHECK 8: Daily 1:1 recon snapshot + reporting views + REAL `app_core_runtime` RLS
+    -- CHECK 8: EXACT 1:1 recon snapshot (9999 / 9999) + reporting views + REAL `app_core_runtime` RLS
     INSERT INTO bullion.reconciliation_snapshots (jurisdiction_code, vault_office_code, business_date, custody_ring, physical_vault_fine_mg, ledger_liability_fine_mg, verified_by_custodian_a, verified_by_custodian_b)
-    VALUES ('ID', 'HO-BULLION-01', v_b_date, 'CUSTOMER_PENITIPAN_OBS_912100', 10000, 10000, v_s_bul, v_s_checker);
+    VALUES ('ID', 'HO-BULLION-01', v_b_date, 'CUSTOMER_PENITIPAN_OBS_912100', 9999, 9999, v_s_bul, v_s_checker);
 
     SELECT is_fully_backed_1to1 INTO v_backed FROM reporting.v_bullion_1to1_coverage_status WHERE vault_office_code = 'HO-BULLION-01';
     IF NOT COALESCE(v_backed, FALSE) THEN RAISE EXCEPTION 'CHECK_8a_FAIL: expected 1:1 backed=true!'; END IF;
@@ -261,7 +276,7 @@ BEGIN
     SELECT COUNT(*) INTO v_cnt FROM reporting.v_social_finance_cibest_impact WHERE office_code = 'KCP-MLG-DINOYO';
     IF v_cnt <> 1 THEN RAISE EXCEPTION 'CHECK_8c_FAIL: KC Mgr expected 1 Dinoyo CIBEST row, got %', v_cnt; END IF;
     RESET ROLE;
-    RAISE NOTICE 'PASS CHECK 8 (1:1 recon view + CIBEST view + REAL app_core_runtime FORCE RLS)';
+    RAISE NOTICE 'PASS CHECK 8 (Exact 9999/9999 1:1 recon view + CIBEST view + REAL app_core_runtime FORCE RLS)';
 
     RAISE NOTICE '=== SLICE 014 VERIFY COMPLETE: 8/8 ADVERSARIAL CHECKS PASSED ===';
 END;
