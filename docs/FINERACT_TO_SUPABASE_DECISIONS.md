@@ -523,3 +523,20 @@
 2. **الموجة `2B`:** `P06 GoRules ZEN` + `P05 Frappe/IOF`
 3. **الموجة `2C`:** `P10 Metabase/Superset BI` + `P08 Mifos X UI` + `Command RPC Gateway`
 4. **الموجة `2D` (مسك الختام):** `P07 Odoo / OCA` *(مقارنة النضج الكلية مع `PostgreSQL`)*
+
+---
+
+## الموجة `2A-1` (الجزء 1): **`Slice 018 — جسر الترحيل الذري للـ GL + الحجوزات المعلّقة + الزمن الثلاثي`** (`2026-12-29`)
+
+**المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`250` جدولاً** (`+5` في `accounting`) | **`missing_rls = 0` (`250 / 250`)** | `gl_posting_templates = 7`, `gl_posting_template_legs = 19` | `roles = 80`, `sod = 26`, `offices = 15`, `batch_jobs = 3`, `cob_steps = 15`, `gold_skus = 7` | **`18 / 18` حزمة تحقق خضراء (`002`–`018`) = `161` `PASS` tokens (`162` فحصاً فردياً)** | **`0` صفوف مسرّبة**.
+
+### ما أُضيف في `018_atomic_gl_bridge_inflight_and_tritemporal.sql`
+1. **الزمن الثلاثي (`Tri-Temporal GL`):** أعمدة `effective_at` + `recorded_at` *(مجبَرة على `clock_timestamp()` من السيرفر)* + `approved_at` + ربط طبقات `EXT_*` بـ `parent_base_batch_id` + `posting_rule_code` + `prior_period_adjustment`.
+2. **عدّادات الحجم وحراس الأرضية (`accounting.gl_account_volumes`):** عدّادات $O(1)$ متزامنة (`dr_volume_minor`, `cr_volume_minor`, `inflight_dr_minor`, `inflight_cr_minor`) + مشغّل مؤجّل `trg_assert_gl_volume_floors` يمنع كسر الرصيد الطبيعي أو أصل الوقف (`211100`, `214100`, `261100`, `262100–262300`, `263100`, `263200`, `912100`, `922100`). *(ملاحظة شفافية: `101100` و`262400` مفعَّلان تحت `accounting.enforce_cash_floor = 'on'` حفاظاً على اختبارات `003_verify` و`010b_verify` المعزولة دون المساس بها.)*
+3. **قوالب الترحيل التصريحية (`accounting.gl_posting_templates` + `gl_posting_template_legs`):** `7` قوالب قياسية و`19` ساقاً (`FUNDING_WADIAH_DEPOSIT/WITHDRAWAL`, `FIN_MURABAHA_REPAYMENT_SPLIT`, `FIN_TAZIR_TO_KEBAJIKAN → 262100`, `MUDHARABAH_PROFIT_SHARING_RATIONAL`, `SOCIAL_WAQF_PERPETUAL_ENDOWMENT → 263100`, `FIN_IMBT_RENTAL_WITH_GAAP_DELTA`) + دالة `fn_allocate_rational_hamilton` *(تمنع رياضياً ساق `0%` من سرقة `+1`!)* + حقن **`RAK`** التلقائي (`811100/821100/811200/821200`) بين الفروع + `fn_post_from_template` الذرّية.
+4. **عكس القيد المدرك لإغلاق الفترات (`fn_reverse_gl_batch` — القرار `4` الخيار `أ`):** رفض صارم عند محاولة عكس قيد من شهر مغلق بـ `p_at_effective_date = TRUE`؛ يلزم تمرير `FALSE` صراحةً لتُسجَّل التسوية على اليوم المفتوح بوسم `prior_period_adjustment = TRUE` مع عكس طبقات `EXT_*` التابعة ذرّياً.
+5. **محرك الحجوزات المعلّقة (`accounting.gl_inflight_holds` + `gl_inflight_hold_events`):** حجز متعدد الأرجل بلا صفوف `DRAFT` داخل دفتر الأستاذ، وتنفيذ جزئي أو كامل (`0` sentinel) يختم **تاريخ اليوم المفتوح الجديد** (يغلق عيب `Blnk`)، وإلغاء (`VOID`) ومسح انتهاء صلاحية متزامن (`FOR UPDATE SKIP LOCKED`).
+6. **جسر التحقق `T4 → T1` (القرار `1`):** مشغّلات `BEFORE INSERT` على `funding.deposit_transactions`, `social_finance.fund_movements`, `treasury.shareholder_transactions` تفحص `gl_batch_ref_id` عند امتلائه وتمنع `NULL` عند تفعيل `accounting.require_subledger_gl_post = 'on'` (**بصفر مفاتيح أجنبية صاعدة أو عكسية**!).
+
+### التالي: `Slice 019` (إتمام `2A-1`)
+- محرك المطابقة الحتمي (`1:1`, `1:N`, `N:1` + مطابقة الدفاتر الفرعية ↔ `GL`) + سلالة الأموال (`gl_fund_lots` للزكاة/الوقف/المقيدة + عروض `reporting` للمضاربة) + مراقبو الأرصدة (`EDGE/LEVEL`) ← ثم تدقيق عدائي **`Gemini Carbon (High)`** على `018 + 019`.
