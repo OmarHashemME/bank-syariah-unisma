@@ -540,3 +540,28 @@
 
 ### التالي: `Slice 019` (إتمام `2A-1`)
 - محرك المطابقة الحتمي (`1:1`, `1:N`, `N:1` + مطابقة الدفاتر الفرعية ↔ `GL`) + سلالة الأموال (`gl_fund_lots` للزكاة/الوقف/المقيدة + عروض `reporting` للمضاربة) + مراقبو الأرصدة (`EDGE/LEVEL`) ← ثم تدقيق عدائي **`Gemini Carbon (High)`** على `018 + 019`.
+
+---
+
+## الموجة `2A-1` (الجزء 2): **`Slice 019 — محرك المطابقة الحتمي + سلالة الأموال + مراقبو الأرصدة المتزامنون`** (`2026-12-29`)
+
+**المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`260` جدولاً** (`+10` في `accounting`، `+0` في `platform_ops = 16`) | **`missing_rls = 0` (`260 / 260`)** | `recon_matching_rules = 4`, `gl_posting_templates = 7` | **`19 / 19` حزمة تحقق خضراء (`002`–`019`) = `181` `PASS` tokens** | **`0` صفوف مسرّبة**.
+
+### ما أُضيف في `019_reconciliation_lineage_and_balance_monitors.sql`
+1. **توسيع تنبيهات المنصة في مكانها (`+0` جداول في `platform_ops`):** إضافة `'BALANCE_MONITOR'` و`'GL_RECON_VARIANCE'` إلى قيد `user_notifications_category_check` مع الحفاظ على `platform_ops = 16`.
+2. **محرك المطابقة الحتمي (`6` جداول + `2` دالتين):**
+   - `accounting.recon_matching_rules` (`4` قواعد مزروعة: `NOSTRO_EXACT_1TO1`, `RAIL_BATCH_1TON`, `RAIL_SPLIT_NTO1`, `RAK_OPEN_ITEM_180D` بنافذة `30` يوماً).
+   - `recon_statement_imports`, `recon_external_entries` (غير قابلة للتعديل + فحص عملة صارم), `recon_runs`, `recon_matches` (`4` فهارس فريدة جزئية + حارس منع المطابقة المزدوجة عبر `1:1 / 1:N / N:1`), `recon_exceptions` (تشترط تذكرة `4-Eyes` لـ `WAIVED_4EYES` وقيداً `POSTED` لـ `ADJUSTMENT_POSTED`).
+   - `fn_run_statement_reconciliation` (مطابقة مرآة البنك `ext + gl = 0` مع وضع `dry_run` نقي وإصدار `outbox_events` عند الفرق، وخصم الصفوف المطابَقة مسبقاً من حساب الفرق عند إعادة التشغيل).
+   - `fn_run_subledger_gl_recon` (مطابقة `funding.deposit_accounts`, `social_finance.custodial_funds`, `financing.contracts` مقابل `gl_account_volumes` شاملاً كشف الأرصدة الوهمية في `GL` بلا حسابات فرعية + كشف `UNPOSTED_SUBLEDGER_TXN` + كشف تقادم `RAK > 180` يوماً).
+3. **سلالة الأموال (`2` جدولين + عرض `T5`):**
+   - إضافة `lineage_policy` على `accounting.gl_accounts` (`FIFO_RESTRICTED` على `261100, 262100, 262200, 262300, 263200`، مع **حَوْل قمري `354` يوماً** على `261100`؛ و`LOCKED_CORPUS` على الوقف النقدي المؤبّد `263100`).
+   - `accounting.gl_fund_lots` + `accounting.gl_fund_lot_allocations` (إلحاقية فقط) + `PROPORTIONAL_HAMILTON` عبر `fn_allocate_rational_hamilton` (`0` ضياع).
+   - **قرار معماري حاسم:** تفعيل السلالة عبر مشغّلَي قيود مؤجَّلَين (`DEFERRABLE INITIALLY DEFERRED`: `trg_zz_gl_line_apply_lineage`, `trg_zz_gl_batch_post_apply_lineage`) مع حارس `idempotency` لإعادة الاستخدام في نفس المعاملة (`INAU → POSTED`)، حتى يشتغل **جدار الشريعة (`Fatwa 123/2018`) وتوازن القيد المزدوج** أولاً قبل استهلاك الدفعات!
+   - عرض `reporting.v_fund_lineage_pool_attribution` (`security_invoker = true`) لنسبة أوعية المضاربة والأموال الاجتماعية.
+4. **مراقبو الأرصدة المتزامنون (`2` جدولين + مشغّل):**
+   - `accounting.gl_balance_monitors` (يتتبّع حالة الاختراق **لكل فرع ووعاء على حدة** عبر `breached_scopes_json` لوضعي `EDGE` و`LEVEL`) + `accounting.gl_balance_monitor_events` (غير قابلة للتعديل + حارس `fn_actor_denied_office` لمنع تسريب أحداث الفروع المحجوبة من المراقبين العموميين).
+   - يطلق `outbox_events` و`user_notifications` (`BALANCE_MONITOR`) ذرّياً داخل نفس معاملة القيد.
+5. **تحديثات التوافق الأمامي لاختبارات التحقق:** تحديث `018_verify` (`>= 250` + التحقق من جداول `018` الخمسة) و`019_verify` (`>= 260` + التحقق من جداول `019` العشرة + اختبار `INAU → POSTED` لنفس المعاملة + اختبار مراقب `EDGE` عالمي مستقل لفرعين).
+
+### التالي: تدقيق عدائي **`Gemini Carbon (High)`** على **`018 + 019`** قبل عرض التقرير التعليمي النهائي لعمر.

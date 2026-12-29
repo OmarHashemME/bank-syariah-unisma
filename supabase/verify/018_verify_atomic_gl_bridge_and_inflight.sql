@@ -70,7 +70,13 @@ BEGIN
     FROM information_schema.tables
     WHERE table_type = 'BASE TABLE'
       AND table_schema IN ('ref_data','party','accounting','doc_registry','security_iam','platform_ops','product_factory','collateral','trade_asset','origination','funding','financing','bullion','social_finance','cash_payment','treasury','reporting','market_intel');
-    IF v_cnt <> 250 THEN RAISE EXCEPTION 'CHECK_1b_FAIL: expected 250 base tables, got %', v_cnt; END IF;
+    IF v_cnt < 250 THEN RAISE EXCEPTION 'CHECK_1b_FAIL: expected >= 250 base tables, got %', v_cnt; END IF;
+
+    SELECT COUNT(*) INTO v_cnt
+    FROM information_schema.tables
+    WHERE table_type = 'BASE TABLE' AND table_schema = 'accounting'
+      AND table_name IN ('gl_posting_templates','gl_posting_template_legs','gl_account_volumes','gl_inflight_holds','gl_inflight_hold_events');
+    IF v_cnt <> 5 THEN RAISE EXCEPTION 'CHECK_1b2_FAIL: expected all 5 Slice 018 tables, got %', v_cnt; END IF;
 
     SELECT COUNT(*) INTO v_cnt
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
