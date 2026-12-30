@@ -593,3 +593,22 @@
 - **`NEW-P3-01`:** استثناء `SUBSCRIPTION_REQUEST` و`SUBSCRIPTION_REJECT` الإداريَّين في `treasury.shareholder_transactions` من فحوصات القيد غير المرحَّل والوضع الصارم.
 
 **الحالة الرسمية:** الموجة **`2A-1` (`Slices 018 + 019 + 019b`) = `SEALED (99/100)`** — جاهزة لتسليم التقرير التعليمي والانتقال إلى **`Wave 2A-2` (`P04 Beancount/Fava` + `P09 BigCapital/Akaunting`)**.
+
+---
+
+## الشريحة `020` (`Wave 2A-2`): شرائح تكلفة المخزون، الأساس المزدوج (`استحقاق/نقدي`)، الصرف الفوري `T24`، وتأكيدات الأرصدة الصفرية
+
+- **الملفات:**
+  - `supabase/migrations/020_cost_basis_dual_basis_fx_and_context.sql`
+  - `supabase/verify/020_verify_cost_basis_dual_basis_and_context.sql`
+- **المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`266` جدولاً** (`+6` في `accounting` فقط، `platform_ops = 16` دون زيادة، `0` جداول جديدة في `reporting`) | **`missing_rls = 0` (`266 / 266`)** | **`gl_accounts = 243`** (`+711400`, `+831100`, `+831200` بتكافؤ `1:1` مع الدليل والترجمات الثلاثية و`reporting.dim_gl_account`) | **`21 / 21` حزمة تحقق خضراء (`002`–`020`) = `196` `PASS CHECK`** (`12/12` في `020_verify`) | **`0` صفوف مسرّبة** (`gl_journal_batches = 0` وجميع الجداول الـ `6` الجديدة = `0`).
+
+### أبرز القرارات المعمارية والشرعية (خيار `A` على جميع البنود الـ `4`)
+1. **ترقية المشغلات المؤجلة الـ `6` في `accounting` إلى `SECURITY DEFINER`:** `fn_assert_gl_batch_balanced`, `fn_assert_reversed_batch_has_reversal`, `fn_trg_enforce_triple_entry_on_gl`, `fn_trg_gl_batch_post_apply_lineage`, `fn_trg_gl_line_apply_lineage`, `fn_assert_gl_volume_floors` — جميعها بـ `search_path` مثبَّت وسحب التنفيذ من `PUBLIC/anon/authenticated/app_core_runtime`، مما أغلق أخطاء `42501` عند ترحيل `service_role` عبر RPC دون `RESET ROLE`.
+2. **أقفال الفترات على مستوى الوحدة (`accounting.gl_module_period_locks`):** تابعة للإقفال الصلب `accounting.gl_closures` ولا يمكن لتذاكر الاستثناء المؤقتة بأربع أعين (`override_expires_at <= 72h`) تجاوز `gl_closures` أبداً. أُضيفت أيضاً أعمدة دورة حياة الحساب (`opened_date`, `closed_date`, `allowed_currencies`) إلى `accounting.gl_accounts`.
+3. **شرائح تكلفة المخزون الدقيقة (`gl_inventory_cost_lots` + `gl_inventory_lot_movements`):** تدعم `FIFO` (`141100–141400`) و`WEIGHTED_AVERAGE` (`111100–111500`) و`SPECIFIC_ID` (`142100`) فقط مع حظر `LIFO`/`HIFO` (توافق `PSAK 202`) وحظر البيع على المكشوف (`bai' ma'dum`) و`SelfReduxError`. الحساب بالأعداد الصحيحة (`fn_div_round_half_even` + كنس القرش الأخير عند نفاد الكمية + توزيع العوائد بـ `Hamilton`) مع قفل `cost_booking_method` بعد أول شريحة عبر `trg_gl_acct_guard_lineage_policy`.
+4. **لقطات التقييم بالسعر السوقي (`gl_valuation_snapshots`) وتأكيدات الأرصدة الصفرية (`gl_balance_assertions`):** لقطات `MtM` غير قابلة للتعديل وبأربع أعين، تشير منطقياً (دون مفتاح خارجي صاعد) إلى `market_intel.price_quotes` مع عرض حي `reporting.v_inventory_lot_mtm_valuation` (`security_invoker = true`). وتأكيدات الأرصدة بتسامح صفر على مستوى الحساب الفرعي أو الشجرة الفرعية `ltree`.
+5. **الأساس المزدوج (`استحقاق/نقدي`) وحسابات الصرف الفوري `T24`:** جدول إضافي فقط `accounting.gl_cash_realization_events` (بلا سطور ظل داخل `gl_journal_lines`) يغذي `reporting.fn_report_profit_and_loss` و`reporting.fn_report_mudharabah_cash_pool` (فتاوى `DSN-MUI 14/2000` و`15/2000`) مع حظر دخول **صندوق الأموال الخيرية (`Dana Kebajikan` — `262100`/`262200`)** ومخصصات `CKPN` (`721100–721400`)، وعكس تلقائي للأحداث عند استدعاء `fn_reverse_gl_batch`. ودالة `fn_post_fcy_settlement_with_fx` (`DSN-MUI 28/2002` تقابض فوري `value_date = posting_date`) تربط `831100`/`831200` بـ `524100` (أرباح) و`711400` (خسائر).
+6. **سياق التأثير ودرج القيود (`Before -> Delta -> After`):** دالتا `reporting.fn_get_batch_impact_context` و`reporting.fn_get_journal_by_reference` تعملان بـ `SECURITY INVOKER` مدعومتين بسياسات قراءة مقيدة بالفرع على `gl_journal_lines` و`gl_journal_batches`. *(ملاحظة قانونية: تبقى إشارات المراجع الخارجية مفتوحة المصدر منفصلة عن ملفات المشروع حتى استشارة قانونية.)*
+
+**الحالة الرسمية:** الشريحة **`020` (`Wave 2A-2`)** مُنفَّذة ومُحقَّقة حياً (`21/21` خضراء) — **بانتظار التدقيق الأحمر من `Gemini Carbon (High)` قبل الإقفال الرسمي (`SEAL`)**.
