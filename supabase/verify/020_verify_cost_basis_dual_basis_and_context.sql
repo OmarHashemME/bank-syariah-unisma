@@ -9,7 +9,7 @@
 --   7. gl_module_period_locks + 4-eyes expiring override + hard gl_closures supremacy
 --   8. Dual-Basis P&L (ACCRUAL vs CASH) + Mudharabah pool + 262100/721100 ban + auto-negation on reversal
 --   9. T24 Spot FX Settlement (BUY gain 524100, SELL loss 711400, 831100/831200 netting, Taqabudh gate)
---  10. Fava Before -> Delta -> After (`fn_get_batch_impact_context`) & Inline Journal Drawer (`fn_get_journal_by_reference`)
+--  10. Before -> Delta -> After (`fn_get_batch_impact_context`) & Inline Journal Drawer (`fn_get_journal_by_reference`)
 --  11. service_role deferred commit WITHOUT RESET ROLE (verifies SECURITY DEFINER fn_assert_gl_batch_balanced)
 --  12. REAL app_core_runtime FORCE RLS across all 6 new tables + view + P&L/Mudharabah/context RPCs
 -- Safe to run repeatedly: rolls back cleanly!

@@ -16,7 +16,7 @@
 -- Terminology law: Account `262100` is ALWAYS `صندوق الأموال الخيرية (Dana Kebajikan)`.
 -- Sharia laws:
 --   - NO LIFO / HIFO / NONE cost booking (PSAK 202 / IAS 2 compliance).
---   - NO Beancount-style `pad` synthetic plug entries.
+--   - NO `pad` synthetic plug entries.
 --   - NO short-selling (`bai' ma'dum`) or `SelfReduxError`.
 --   - NO `SOCIAL_BAITUL_MAAL` (`262100`, `262200`) or CKPN (`721100–721400`)
 --     in commercial `CASH` realization events or `Mudharabah` pool.
@@ -1141,7 +1141,7 @@ CREATE TRIGGER trg_val_snap_guard
     BEFORE INSERT OR UPDATE OR DELETE ON accounting.gl_valuation_snapshots
     FOR EACH ROW EXECUTE FUNCTION accounting.fn_guard_valuation_snapshot();
 
--- Table 5/6: `accounting.gl_balance_assertions` (Zero-Tolerance Beancount `balance` directive)
+-- Table 5/6: `accounting.gl_balance_assertions` (Zero-Tolerance balance assertion)
 CREATE TABLE IF NOT EXISTS accounting.gl_balance_assertions (
     assertion_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     ledger_code           TEXT NOT NULL REFERENCES accounting.gl_ledgers(ledger_code),
@@ -2025,7 +2025,7 @@ BEGIN
 END;
 $$;
 
--- Fava `Before -> Delta -> After` Batch Impact Context (SECURITY INVOKER)
+-- `Before -> Delta -> After` Batch Impact Context (SECURITY INVOKER)
 CREATE OR REPLACE FUNCTION reporting.fn_get_batch_impact_context(
     p_batch_id BIGINT
 )
