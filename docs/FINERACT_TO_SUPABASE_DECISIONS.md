@@ -658,4 +658,20 @@
   3. **معاينة آمنة مقيّدة (`reporting.fn_execute_safe_dataset_preview`):** تعمل بـ `SECURITY INVOKER` تحت `FORCE RLS` الكامل مع سقف صفوف إجباري وقائمة معاملات صريحة (`=`, `!=`, `>`, `>=`, `<`, `<=`) والتحقق من الأعمدة من `information_schema.columns`.
   4. **6 مصادر بيانات و4 مؤشرات بنكية وشرعية مزروعة:** تشمل أرصدة التمويل القائمة، عجز الضمانات (`DSN-MUI 25/2002`)، حالات التحصيل المفتوحة، وأرباح/خسائر `MtM` غير المحققة.
 
-**الحالة الرسمية:** اكتملت جميع الشرائح المعمارية قبل `Odoo` (`Slices 001`–`022`، **`24/24` خضراء = `222` `PASS CHECK`**) — **بانتظار جولة التدقيق الأحمر المدمجة من `Gemini Carbon (High)` على `021 + 022` لإغلاق المرحلة بالكامل (`SEAL`)**.
+**الحالة الرسمية:** اكتملت جميع الشرائح المعمارية قبل `Odoo` (`Slices 001`–`022`، **`24/24` خضراء = `222` `PASS CHECK`**) — خضعت لتدقيق `Gemini Carbon (High)` المدمج (`96e927e1` — `HOLD 74/100`: `2 P0 + 4 P1 + 4 P2 + 1 P3`).
+
+### إغلاق الثغرات الـ `11` في `022b_wave2bc_redteam_double_seal.sql` (مراجعة `96e927e1` — `HOLD 74/100`)
+- **الملفات:**
+  - `supabase/migrations/022b_wave2bc_redteam_double_seal.sql`
+  - `supabase/verify/022b_verify_wave2bc_redteam_double_seal.sql`
+- **المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`278` جدولاً** (`0` جداول جديدة؛ `platform_ops = 16` ثابت) | **`missing_rls = 0` (`278 / 278`)** | **`illegal_upward_fks = 0`** | **`gl_accounts = 243`** | `bi_semantic_datasets = 6`, `bi_semantic_metrics = 4`, `price_quotes = 1` | **`25 / 25` حزمة تحقق خضراء (`002`–`022b`) = `228` `PASS CHECK`** (`6/6` في `022b_verify`) | **`0` صفوف مسرّبة**.
+- **أبرز ما أُغلق (`2 P0 + 4 P1 + 4 P2 + 1 P3`):**
+  - **`P0-01`:** عزل الفروع و`DENY OFFICE` داخل `reporting.v_ui_branch_executive_kpis` و`reporting.v_ui_maker_checker_inbox` عبر `security_iam.fn_actor_can_access_office` و`accounting.fn_gl_batch_inbox_visible` (بما يشمل دفعات `INAU` متعددة الفروع ومسودات قواعد القرار على `HO-00`).
+  - **`P0-02` + `P2-02`:** سد تجاوز قيمة JSON `'null'` والمصفوفات في `product_factory.fn_evaluate_decision_table`، التحقق الصارم من الأنواع (`number`/`array`) ومن نافذة السريان (`effective_from`/`effective_to`) وفق تاريخ العمل الرسمي، فرض تفرّد معرّفات العقد وحظر الحواف المعلقة وسقف عمق `128`، وتجميد `checker_id`/`published_at`/`effective_from` بعد النشر.
+  - **`P1-01` + `P2-01`:** إغلاق الفشل المفتوح في `allowed_roles` داخل `reporting.fn_execute_safe_dataset_preview` (عبر `security_iam.fn_actor_has_active_role`)، توسيع حظر بيانات `party` الشخصية والتحقق من `FORCE RLS` و`security_invoker=true|on|1` داخل `fn_guard_bi_semantic_dataset`، تصحيح دلالات `IS NULL`/`IS NOT NULL`، تجميد الأسئلة المحفوظة المنشورة، وإضافة سياسة `RESTRICTIVE p_restrict_deny_office` على `reporting.bi_saved_questions`.
+  - **`P1-02` + `P3-01a`:** إضافة `chk_cs_cured_amounts`، `uq_col_sf_single_active`، و`uq_col_liq_single_asset`؛ تشديد التحقق من تطابق الفرع/العملة/الملكية أو الربط الفعلي وحالة الضمان وعملة التسعير في `collateral_shortfalls` و`collateral_liquidations` مع ربط `gl_batch_ref` بـ `BASE_0L` `POSTED`.
+  - **`P1-03` + `P2-03c`:** تحديث `chk_ccs_bps_sum` إلى `<= 10000` ومزامنة `bank_share_bps` آلياً عبر `trg_ccs_sync_bank_bps` في العقود متعددة الشركاء، فرض FSM وتجميد ما بعد `DRAFT`، حظر الشركاء غير النشطين أو مختلفي الولاية القضائية، والتحقق من وجود العقد في `fn_compute_cofinancing_waterfall`.
+  - **`P1-04` + `P2-03a/b` + `P3-01b/c`:** حماية **المُعسر (`MUSIR_GENUINE_HARDSHIP`)** عند الإدخال المباشر وعند التعديل المفرد نحو `MUMATIL_WILLFUL_DELAY + LEGAL_LIQUIDATION` دون `HARDSHIP_REVIEW`، إضافة `chk_ptp_partial_paid` و`chk_cc_closed_status_sync`، استخدام `fn_current_business_date`، التحقق من نشاط الموظف المسند، وقصر `p_cofinancing_partners_select` على النشطين ومسودات `decision_rule_versions` على `HO-00`.
+  - **`P2-04`:** فصل تحقق `p_batch_id` عن فرع `IF p_line_id IS NOT NULL` داخل `accounting.fn_book_inventory_lot_movement` (مع تحقق `office_code`)، وإضافة الحالة المتناظرة `(rem_qty > 0 AND rem_cost = 0)` لمنع تبقّي شرائح `WAC` بلا تكلفة عند العكس داخل `accounting.fn_reverse_gl_batch`.
+
+**الحالة الرسمية:** الشريحة **`022b`** مُنفَّذة ومُحقَّقة حياً (`25/25` خضراء = `228` `PASS CHECK`) — **بانتظار إعادة التحقق النهائي من `Gemini Carbon (High)` (`96e927e1`) لإصدار الختم النهائي (`SEAL`) لقاعدة البيانات الكاملة قبل `Odoo`**.
