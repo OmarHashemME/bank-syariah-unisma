@@ -643,3 +643,19 @@
   5. **إغلاق الملاحظات الـ `3` غير الحاجبة من تدقيق `020b`:** `NEW-P2-01` (`starts_with` بدل `LIKE`)، `NEW-P2-02` (رسالة `INV_LOT_ALREADY_CONSUMED` النظيفة لعكس `WAC` المختلط)، و`NEW-P3-01` (التحقق من `ledger_code` وعدم العكس لـ `p_batch_id`).
 
 **الحالة الرسمية:** الشريحة **`021` (`Wave 2B`)** مُنفَّذة ومُحقَّقة حياً (`23/23` خضراء) — جاهزة إما للتدقيق الأحمر من `Gemini Carbon (High)` أو للانتقال مباشرةً إلى الشريحة الأخيرة **`Wave 2C` (`Slice 022`: `P10 BI Views` + `P08 UX`)** لإغلاق طبقة قاعدة البيانات بالكامل (قبل `Odoo`).
+
+---
+
+## الشريحة `022` (`Wave 2C`): الطبقة الدلالية للتحليلات (`BI`) وواجهات القيادة والتقارير (آخر شريحة قبل `Odoo`)
+
+- **الملفات:**
+  - `supabase/migrations/022_wave2c_bi_semantic_layer_and_ui_views.sql`
+  - `supabase/verify/022_verify_wave2c_bi_semantic_and_ui_views.sql`
+- **المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`278` جدولاً** (`+4` في `reporting` فقط؛ `platform_ops = 16` ثابت؛ `accounting` و`collateral` دون تعديل) | **`missing_rls = 0` (`278 / 278`)** | **`gl_accounts = 243`** | `bi_semantic_datasets = 6`, `bi_semantic_metrics = 4` | **`24 / 24` حزمة تحقق خضراء (`002`–`022`) = `222` `PASS CHECK`** (`8/8` في `022_verify`) | **`0` صفوف مسرّبة** (`price_quotes = 1` البذرة الأصلية).
+- **أبرز ما بُني:**
+  1. **الطبقة الدلالية المحكومة (`reporting.bi_semantic_datasets`, `bi_semantic_metrics`, `bi_saved_questions`, `bi_query_execution_audit`):** حظر صلب لخزائن البيانات الشخصية (`staff_pii_vault`, `party_pii_vault`, `party_family_pii_vault`) والمخططات النظامية، اشتراط `security_invoker=true` لكل `VIEW`، التحقق الآلي من الأعمدة الفعلية، فحص `SQLi` وموافقة أربع أعين للتقارير المحفوظة، وسجل تنفيذ غير قابل للتعديل.
+  2. **3 عروض واجهة إنتاجية (`security_invoker = true`):** `v_ui_branch_executive_kpis`، و`v_ui_coa_tree_trilingual` (`243` حساباً باللغات الثلاث)، و`v_ui_maker_checker_inbox` (صندوق مهام الأربع أعين الموحّد).
+  3. **معاينة آمنة مقيّدة (`reporting.fn_execute_safe_dataset_preview`):** تعمل بـ `SECURITY INVOKER` تحت `FORCE RLS` الكامل مع سقف صفوف إجباري وقائمة معاملات صريحة (`=`, `!=`, `>`, `>=`, `<`, `<=`) والتحقق من الأعمدة من `information_schema.columns`.
+  4. **6 مصادر بيانات و4 مؤشرات بنكية وشرعية مزروعة:** تشمل أرصدة التمويل القائمة، عجز الضمانات (`DSN-MUI 25/2002`)، حالات التحصيل المفتوحة، وأرباح/خسائر `MtM` غير المحققة.
+
+**الحالة الرسمية:** اكتملت جميع الشرائح المعمارية قبل `Odoo` (`Slices 001`–`022`، **`24/24` خضراء = `222` `PASS CHECK`**) — **بانتظار جولة التدقيق الأحمر المدمجة من `Gemini Carbon (High)` على `021 + 022` لإغلاق المرحلة بالكامل (`SEAL`)**.
