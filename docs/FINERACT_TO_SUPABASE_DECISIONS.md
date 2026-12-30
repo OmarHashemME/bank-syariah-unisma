@@ -624,4 +624,22 @@
   - **`P0-05` + `P1-02`:** عزل `fn_report_mudharabah_cash_pool()` حصرياً على `fund_pool_code IN ('DEPOSIT_POOL','QUASI_EQUITY_POOL')` و`fund_class = 'COMMERCIAL'` واستبعاد `EXPENSE_OR_ATTRIBUTION` (`611100`/`612300`) ومصاريف الديون المضمونة؛ وقفل `accrual_batch_id` `FOR UPDATE` وإعادة التشغيل المتكرر المتماثل ومنع التحقق على الدفعات العكسية في `gl_cash_realization_events`.
   - **`P1-01` + `P2-01..03` + `P3-01`:** إلزام العملة الوظيفية للكيان القانوني و`business_date` المعتمد في `fn_post_fcy_settlement_with_fx`، وإضافة `8` سياسات `RESTRICTIVE` للفاعل النشط و`6` لمنع الفروع المحظورة، وحظر `HEADER` مع `subtree=FALSE`، وتوسيع درج القيود ليشمل طبقات `EXT_*` والعكوس، وتصحيح `before_signed_minor` لمسودات `INAU`، وتفعيل `prior_period_adjustment` عند العكس المؤجل للفترات المقفلة جزئياً، وإزالة الأسماء الخارجية من التعليقات.
 
-**الحالة الرسمية:** الشريحة **`020b` (`Wave 2A-2`)** مُنفَّذة ومُحقَّقة حياً (`22/22` خضراء) — **بانتظار إعادة التحقق النهائية (`SEAL`) من `Gemini Carbon (High)`**.
+**الحالة الرسمية:** الموجة **`2A-2` (`Slices 020 + 020b`) = `SEALED (97/100)`** من **`Gemini Carbon (High)`** (`0` `P0`, `0` `P1`, إغلاق `15/15` بالكامل).
+
+---
+
+## الشريحة `021` (`Wave 2B`): محرك قواعد القرار، عجز وتصفية الرهن (`DSN-MUI 25/2002`)، التمويل المشترك، والتحصيل الشرعي
+
+- **الملفات:**
+  - `supabase/migrations/021_wave2b_decision_rules_collateral_cofinancing_collections.sql`
+  - `supabase/verify/021_verify_wave2b_rules_collateral_cofin_collections.sql`
+  - (تحديث مرونة عدّ الجداول التاريخي من `=` إلى `>=` في `010_verify`, `012_verify`, `020b_verify` فقط.)
+- **المقاييس الحية المؤكَّدة بعد `POST_CHECK`:** `18 / 18` مخططاً | **`274` جدولاً** (`+2` في `product_factory`، `+2` في `collateral`، `+4` في `financing`؛ `platform_ops = 16` ثابت؛ `0` جداول جديدة في `reporting`) | **`missing_rls = 0` (`274 / 274`)** | **`gl_accounts = 243`** | **`23 / 23` حزمة تحقق خضراء (`002`–`021`) = `214` `PASS CHECK`** (`10/10` في `021_verify`) | **`0` صفوف مسرّبة** (`price_quotes = 1` البذرة الأصلية).
+- **أبرز ما بُني:**
+  1. **حوكمة وتقييم قواعد القرار (`product_factory.decision_rule_versions` + `decision_evaluation_traces`):** تحقق `DAG` متكرر، عقدة `inputNode` واحدة بالضبط، توقيع `pg_catalog.sha256`، بوابة فتوى الهيئة الشرعية للقواعد ذات الأثر الشرعي، ومُقيِّم جداول قرار أصلي في PostgreSQL (`FIRST`/`COLLECT`) بسجل تدقيق غير قابل للتعديل.
+  2. **عجز الضمانات وتصفية الرهن (`collateral.collateral_shortfalls` + `collateral_liquidations`):** ربط منطقي بالعقود (صفر مفاتيح خارجية صاعدة من `collateral` إلى `financing`)، فحص موثوقية الأسعار عبر `market_intel.fn_source_allowed_for_runtime`، وإلزام شرعي صلب (`DSN-MUI 25/2002` و`26/2002`) برد كامل الفائض للراهن ومنع احتجازه.
+  3. **التمويل المشترك الشرعي (`financing.cofinancing_partners` + `contract_cofinancing_splits`):** فرض تقاسم المخاطر (`sharia_risk_sharing_enforced = TRUE`) وسقف حصص `10000 bps` مع دالة `fn_compute_cofinancing_waterfall` بتوزيع **`Hamilton`** الدقيق.
+  4. **التحصيل الشرعي ووعود السداد (`financing.collection_cases` + `collection_promises_to_pay`):** تمييز آلي بين **المُعسر (`MUSIR_GENUINE_HARDSHIP` → `tazir_allowed = FALSE` وحظر القفز المباشر للتنفيذ القانوني)** و**المماطل (`MUMATIL_WILLFUL_DELAY` → `tazir_allowed = TRUE`)** مع عرض حي `reporting.v_collection_and_shortfall_radar` (`security_invoker = true`).
+  5. **إغلاق الملاحظات الـ `3` غير الحاجبة من تدقيق `020b`:** `NEW-P2-01` (`starts_with` بدل `LIKE`)، `NEW-P2-02` (رسالة `INV_LOT_ALREADY_CONSUMED` النظيفة لعكس `WAC` المختلط)، و`NEW-P3-01` (التحقق من `ledger_code` وعدم العكس لـ `p_batch_id`).
+
+**الحالة الرسمية:** الشريحة **`021` (`Wave 2B`)** مُنفَّذة ومُحقَّقة حياً (`23/23` خضراء) — جاهزة إما للتدقيق الأحمر من `Gemini Carbon (High)` أو للانتقال مباشرةً إلى الشريحة الأخيرة **`Wave 2C` (`Slice 022`: `P10 BI Views` + `P08 UX`)** لإغلاق طبقة قاعدة البيانات بالكامل (قبل `Odoo`).

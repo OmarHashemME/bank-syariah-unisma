@@ -121,7 +121,7 @@ BEGIN
     SELECT COUNT(*) INTO v_fin_rls
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'financing' AND c.relkind = 'r' AND c.relrowsecurity AND c.relforcerowsecurity;
-    IF v_fin_rls <> 38 THEN RAISE EXCEPTION 'CHECK_1_FAIL: expected 38/38 financing FORCE RLS, got %', v_fin_rls; END IF;
+    IF v_fin_rls < 38 THEN RAISE EXCEPTION 'CHECK_1_FAIL: expected >= 38 financing FORCE RLS, got %', v_fin_rls; END IF;
     RAISE NOTICE 'PASS CHECK 1 (18-Schema Strict DAG: 0 illegal FKs; 38/38 financing FORCE RLS!)';
 
     -- ========================================================================
