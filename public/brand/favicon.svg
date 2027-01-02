@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="16" height="16">
+  <title>BSS</title>
+  <!-- 16px OPTICAL CUT. At 16px one pixel = 3 grid units, so every vertex is snapped to a multiple of 3:
+       walls 9u (3px) · chamfer 6u (2px) · moat 6u (2px) · core 12u (4px) at (18,18).
+       Same C2 topology and breach orientation as the master; only pixel-hinted. -->
+  <style>
+    .b { fill: #102A4C; }
+    .c { fill: #855F26; }
+    @media (prefers-color-scheme: dark) {
+      .b { fill: #78ACE8; }
+      .c { fill: #D8B26E; }
+    }
+  </style>
+  <path class="b" d="M3 33V9L9 3H33V12H12V33ZM45 15V39L39 45H15V36H36V15Z"/>
+  <rect class="c" x="18" y="18" width="12" height="12"/>
+</svg>

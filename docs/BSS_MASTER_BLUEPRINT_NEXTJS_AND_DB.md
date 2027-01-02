@@ -276,7 +276,8 @@ Parse PostgreSQL domain error prefixes (`ERROR: CODE: message`) and map them to 
 | `src/lib/money.ts`, `src/lib/utils.ts`, `src/lib/crypto.ts` | **`KEEP`** | Extend `money.ts` to handle `currency_code` minor exponents (`IDR=2/0`, `BHD=3`, `GOLD_G=6`) from `ref_data.currencies`. |
 | `src/lib/firebase-admin.ts`, `firestore.rules`, `firestore.indexes.json` | **`RETIRE`** | Replace with `src/lib/db/pool.ts`, `src/lib/db/session.ts`, `src/lib/db/errors.ts`, and `src/lib/db/health.ts` (`GET /api/health/supabase`). Keep legacy health route untouched until cutover completes. |
 | `src/modules/*` Firestore services & `*-seed.ts` | **`REPLACE`** | Rewrite each module as typed PostgreSQL Server Repositories (`*.repo.ts` calling `withRuntimeSession` for reads / `withPrivilegedTx` + RPCs for writes) + Zod schemas (`*.schema.ts`) + Server Actions (`actions.ts`). Zero mock arrays in production UI! |
-| `src/lib/registry/app-registry.ts`, `nav-items.ts`, `command-handlers.ts` | **`EXPAND`** | Register all **16 workspaces (`WS-01`–`WS-16`)** with trilingual labels (`en`/`ar`/`id`), SVG sprite IDs (`12_app_module_logos_vector_svg_sprite.svg`), and live DB badge queries. |
+| `src/lib/registry/app-registry.ts`, `nav-items.ts`, `command-handlers.ts` | **`EXPAND`** | Register all **16 workspaces (`WS-01`–`WS-16`)** with trilingual labels (`en`/`ar`/`id`), harmonized SVG sprite IDs (`public/brand/modules-sprite.svg#ws-XX-...`), and live DB badge queries. |
+| `public/brand/*` & `src/components/brand/*` | **`ADD (READY)`** | Ship 8 XML-validated Concept A ("The Mizan Vault") SVGs + 16-workspace sprite + 2.5% Girih security tile under `public/brand/`; wrap with `BssLogo.tsx` (RTL non-mirroring), `ModuleIcon.tsx`, and `AkadPrintFrame.tsx`. |
 | `src/app/apps/murabaha`, `src/app/apps/salam` | **`CONSOLIDATE`** | Route into `/apps/contracts` tabs (`?type=MURABAHA`, `?type=SALAM`) keeping redirects for bookmark compatibility. |
 | `src/app/apps/reports/page.tsx` | **`UPGRADE`** | Expand into `/apps/reports-bi` hosting Multi-GAAP statements + governed BI semantic explorer + saved 4-eyes questions. |
 
@@ -309,7 +310,8 @@ src/
 ├── components/
 │   ├── odoo-kit/                    # Institutional Desk primitives (ControlPanel, StatusBarChevron, DocumentSheet, ForensicAuditRail, OdooDataTable)
 │   ├── bss/                         # Session, Actor Switcher, Jurisdiction Clock, Trilingual i18n Provider, DocumentVaultDrawer, MarketIntelTicker
-│   └── brand/                       # BssLogo (Track 1/2/3 non-mirroring RTL), GirihWatermark (2-3% PDF/empty-state), ModuleIconSprite
+│   └── brand/                       # BssLogo (Concept A non-mirroring RTL), ModuleIcon (16-WS sprite), AkadPrintFrame (A4 + 2.5% Girih)
+├── public/brand/                    # XML-validated SVGs: logo-mizan-vault-{light,dark,reverse,mono-black,mono-white}.svg, favicon.svg, modules-sprite.svg, girih-watermark.svg
 ├── lib/
 │   ├── db/                          # pool.ts, session.ts (withRuntimeSession / withPrivilegedTx), errors.ts, queries.ts
 │   ├── i18n/                        # dict-en.ts, dict-id.ts, dict-ar.ts, locale.ts (DB-backed gl_account_translations + role_translations)
@@ -321,6 +323,19 @@ src/
     ├── cash-teller/  deposits/  contracts/  collateral/  collections/
     └── pools-treasury/  bullion/  social-finance/  rules-studio/  reporting-bi/
 ```
+
+### 3.4 Surgical Legacy `odoo-kit` Upgrade Map (Keep & Upgrade — Full Spec in `docs/design/SITE_ARCHITECTURE_AND_ODOO_MIGRATION.md`)
+
+| Existing Component | Target Direction A + System 3 + RTL Upgrade (Preserve Existing Working Structure) |
+| :--- | :--- |
+| `src/app/layout.tsx` & `globals.css` | Load `Source_Sans_3`, `Noto_Sans_Arabic`, `Source_Code_Pro` via `next/font/google`; drop in `docs/design/bss-direction-a.tokens.css` (includes `--mizan-*` legacy bridge); set `<html lang dir data-theme>`. |
+| `odoo-kit/types.ts` & `StatusBadge.tsx` | Migrate `BadgeTone` to the 6 canonical accounting triplets (`credit \| debit \| pending \| frozen \| info \| draft`) with legacy alias mapping; use `3px` `.bss-badge[data-tone]`; restrict Bronze strictly to `GOLD_G` in `AssetUnitBadge`; add `GlAccount262100Badge` (`صندوق الأموال الخيرية (Dana Kebajikan)`). |
+| `odoo-kit/GlobalNavBar.tsx` & `app-submenus.ts` | `.o_main_navbar` (`46px`, `#102A4C` Navy / `#0A0F16` Dark + `2px` `#D8B26E` reverse-bronze rule); mount unflipped `logo-mizan-vault-reverse.svg`; add `EN/ID/AR` + `Light/Dark` toggles; expand `APP_SUBMENUS_BY_ROUTE` to all 16 routes. |
+| `odoo-kit/ControlPanel.tsx` | Upgrade to `min-h-[61px]`, add `statButtons?: SmartStatButton[]` (`33px` `oe_button_box` in `tabular-nums`), expand `ControlPanelViewMode` to `list \| kanban \| pivot \| split \| form`, swap `rounded-full` search & emerald CTA to `4px` `--bss-control` / `--bss-primary`, flip breadcrumb chevron in RTL. |
+| `odoo-kit/StatusBarChevron.tsx` | `.o_form_statusbar` (`41px`, sticky `top: 107px`), drive fills via `data-state="completed\|active\|upcoming\|danger"` directly on `<li className="odoo-chevron">` (never wrap inside extra elements that break `:first-child`/`:last-child`/`:only-child`); add optional `onStageSelect`; auto-mirrors `>>>` ↔ `<<<` in RTL. |
+| `odoo-kit/DocumentSheet.tsx` & `ForensicAuditRail.tsx` | Upgrade split to `.o_form_split` (`minmax(0, 1fr) minmax(0, min(37%, 530px))`), `6px` sheet radius, logical `text-end` on `<dd>` with `dir="ltr"` on numbers, `39px` Navy-underlined `<notebook>` tabs; make `ForensicAuditRail` sticky (`top: 156px`) with Maker / Checker / Bronze-striped `DPS_SC_MEM` cards, copyable `SHA-256`, and `.bss-empty` Girih watermark. |
+| `odoo-kit/OdooDataTable.tsx` & `CommandPalette.tsx` | Add `density?: "standard" \| "compact"` (`40px` / `36px` rows), `#EFEDE8` thead, logical `text-start`/`text-end`, `dir="ltr"` numeric cells (`Source Sans 3` `tnum lnum`), `.bss-code` (`Source Code Pro`), Bronze `GOLD_G` asset-segregated `tfoot`; expand `CommandPalette` to all 16 workspaces with `modules-sprite.svg`. |
+| `AppShell.tsx`, `CoreInspectorDrawer.tsx`, `AppLauncherGrid.tsx` | Switch health probe `/api/health/firebase` → `/api/health/supabase`; slide inspector from logical `end-0`; add `Alt+Shift+D` (theme) & `Alt+Shift+L` (locale); replace emerald gradient hero with Stone-and-Paper Executive Cockpit + 16 harmonized launcher tiles. |
 
 ---
 
@@ -2955,69 +2970,130 @@ Every runtime-exposed UI/analytical view enforces `security_invoker = true` so P
 
 ## Section 7 — Locked Brand Identity, Visual Design System & Institutional Desk UX Spec
 
-Grounded directly in `docs/PROMPT_COMPLETE_BANK_BRAND_IDENTITY_AND_ODOO_UX.md` and `Sources/design/` (`Banking Color System Architecture.docx`, `Institutional Banking Typography Research.docx`, `Institutional Banking Logo Architecture.docx`, `12_app_module_logos_vector_svg_sprite.svg`).
+> **Audited Design Source of Truth:** [`docs/design/DESIGN.md`](./design/DESIGN.md) · [`docs/design/brand-tokens.json`](./design/brand-tokens.json) · [`docs/design/bss-direction-a.tokens.css`](./design/bss-direction-a.tokens.css) · [`docs/design/SITE_ARCHITECTURE_AND_ODOO_MIGRATION.md`](./design/SITE_ARCHITECTURE_AND_ODOO_MIGRATION.md) · Interactive Browser Lab: [`docs/design/bss_design_preview_lab.html`](./design/bss_design_preview_lab.html).
 
-### 7.1 Color System — **Direction A: Deep Institutional Authority**
+### 7.1 Master Brand Mark — **Concept A: "The Mizan Vault"** (`public/brand/`)
 
-| Token | CSS Variable | Light Mode | Dark Mode | WCAG / Usage Rule |
+- **Lineage & Geometry:** Abstract geometric vault seal on an even-integer **`48×48`** coordinate grid (`[4..44]×[4..44]`, centroid `(24.00, 24.00)`). Two `180°` (`C2`) rotationally symmetric `8u`-wall chamfered brackets (`398 u²` each — exact Debit = Credit parity) frame a centered `12×12` (`144 u²`) Burnished Bronze fulcrum core across a mandatory **`6.00 u` negative-space moat** (`2.00px` at `16px`, `3.00px` at `24px`).
+- **Master SVG Primitives:**
+  ```xml
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+    <path fill="#102A4C" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+    <rect fill="#855F26" x="18" y="18" width="12" height="12"/>
+  </svg>
+  ```
+- **16px Pixel-Hinted Favicon Cut (`public/brand/favicon.svg`):** Vertices snapped to multiples of `3` (`M3 33V9L9 3H33V12H12V33ZM45 15V39L39 45H15V36H36V15Z` + `<rect x="18" y="18" width="12" height="12"/>`) with embedded `@media (prefers-color-scheme: dark)` polarity switch.
+- **Production SVG Manifest (`public/brand/`, 100% XML-validated, zero embedded JSON):**
+  - `logo-mizan-vault-light.svg` (`#102A4C` + `#855F26`) · `logo-mizan-vault-dark.svg` (`#78ACE8` + `#D8B26E`)
+  - `logo-mizan-vault-reverse.svg` (`#FFFFFF` + `#D8B26E`, **`7.21:1` AAA** on `#102A4C` Navy topbar)
+  - `logo-mizan-vault-mono-black.svg` (`#000000` `100% K` for A4 PDFs & legal stamps) · `logo-mizan-vault-mono-white.svg` (`#FFFFFF`)
+  - `favicon.svg` (`16px` optical cut) · `modules-sprite.svg` (all 16 harmonized workspace `<symbol>`s) · `girih-watermark.svg` (`96×96` seamless `2.5%` opacity tile)
+- **Clear-Space & RTL Non-Mirroring Law:** Clear-space unit `1x = 12u = 0.25H` (`1x` minimum digital & mark-to-wordmark gap, `2x` print; icon `>= 16px`, lockup `>= 120px`). **NEVER apply `scaleX(-1)` to the mark in Arabic RTL** (preserves `/` diagonal breaches); flip container flex order naturally via `dir="rtl"`.
+
+### 7.2 Color System — **Direction A: Deep Institutional Authority** (WCAG 2.1/2.2 Audited)
+
+| Role | CSS Variable | Light HEX | Dark HEX | Audited WCAG Contrast & Usage Law |
 | :--- | :--- | :---: | :---: | :--- |
-| Canvas Floor | `--bss-bg-canvas` | `#F6F5F2` (Warm Limestone) | `#0E131B` (Obsidian-Marine) | Mandatory stone background; NEVER collapse canvas & sheet both to `#FFFFFF` |
-| Elevated Sheet | `--bss-surface` | `#FFFFFF` (Crisp Paper) | `#151C27` | Operational Form Sheets, KPI cards, ledger tables |
-| Table Header | `--bss-surface-alt` | `#EFEDE8` | `#1C2433` | Completed chevrons, table headers, subtle rails |
-| Hairline Divider | `--bss-border` | `#E2DFD7` | `#2A3446` | 1px sheet borders & row dividers |
-| Control Border | `--bss-input-border` | `#7C786E` | `#4A5870` | WCAG 1.4.11 >= 4.0:1 form inputs & buttons |
-| Sovereign Primary | `--bss-navy` | `#102A4C` | `#78ACE8` | 13.21:1 AAA on Limestone; active Chevron, primary CTA, headings |
-| Sovereign Accent | `--bss-bronze` | `#855F26` | `#D8B26E` | 5.26:1 AA on Limestone; **RESTRICTED** (see Bronze Restraint Law!) |
-| Ink / Secondary / Muted | `--bss-ink*` | `#171B21` / `#4B5058` / `#63686F` | `#EEF1F5` / `#B4BCC8` / `#8893A4` | High-legibility institutional text hierarchy |
+| Canvas Floor | `--bss-canvas` | `#F6F5F2` (Warm Limestone) | `#0E131B` (Obsidian-Marine) | Mandatory 90% neutral floor; NEVER flatten canvas & sheet to `#FFFFFF` |
+| Elevated Sheet | `--bss-sheet` | `#FFFFFF` (Crisp Paper) | `#151C27` | Operational Form Sheets, KPI cards, ledger tables (`1px` hairline border) |
+| Table Header / Alt | `--bss-sheet-alt` | `#EFEDE8` | `#1C2433` | `<thead>`, completed chevrons, sticky summary footers, rail headers |
+| Hover / Selected | `--bss-hover` / `--bss-selected` | `#F7F5F0` / `#E9EEF5` | `#202A3B` / `#1B2A40` | Predefined washes (NEVER use `color-mix(in oklch, ...)` on low-chroma stone!) |
+| Hairline Divider | `--bss-hairline` | `#E2DFD7` | `#2A3446` | Decorative `1px` sheet frames & table row dividers |
+| Control Border | `--bss-control` | `#7C786E` | **`#6D7C94`** | **WCAG 1.4.11:** `4.40:1` Light / **`4.04:1` Dark** on Sheet *(audited upgrade over `#4A5870` `2.38:1`)* |
+| Sovereign Primary | `--bss-primary` (`-hover`) | `#102A4C` (`#0B1F3A`) | `#78ACE8` (`#94BEF0`) | `13.21:1` AAA Light / `7.86:1` AAA Dark; primary CTA, active chevron, links |
+| On-Primary Ink | `--bss-on-primary` | `#F9FAFB` | `#0C1522` | `13.79:1` AAA Light / `7.74:1` AAA Dark inside primary buttons/chevrons |
+| Focus Ring | `--bss-focus` | `#1E4E8C` | `#8EC0F5` | `8.32:1` Light / `8.97:1` Dark; `2px solid` `:focus-visible`, `2px` offset |
+| Burnished Bronze | `--bss-accent` (`-soft`) | `#855F26` (`#F5EFE4`) | `#D8B26E` (`#2A2419`) | `5.26:1` AA Light / `8.57:1` AAA Dark — **RESTRICTED** (DPS seals, `GOLD_G`, logo core) |
+| Topbar & 2px Rule | `--bss-topbar` / `--bss-topbar-rule` | `#102A4C` / **`#D8B26E`** | `#0A0F16` / `#D8B26E` | Reverse satin bronze `#D8B26E` gives **`7.21:1` AAA** on Navy *(avoids `#855F26`-on-Navy `2.51:1` fail)* |
+| Ink / 2nd / Muted | `--bss-ink` / `-2` / `-3` | `#171B21` / `#4B5058` / `#63686F` | `#EEF1F5` / `#B5BFCE` / `#8C98AB` | `17.28:1`–`5.15:1` Light · `15.10:1`–`5.86:1` Dark |
 
-**Semantic Accounting Triplets (meaning ONLY — NEVER decorative):**
-- `credit`: Ink `#0D6843` / Surface `#EAF6F0` (Positive inflows, `POSTED`, `CURED`, `KEPT`, balanced zero variance)
-- `debit`: Ink `#A91E2C` / Surface `#FDF0F1` (Outflows, `REJECTED`, `SHORTFALL_OPEN`, `BREACHED`, `Ta'zir` warning)
-- `pending`: Ink `#8A5200` / Surface `#FDF5E6` (`INAU_4EYES`, `PENDING_RETURN` surplus, `HARDSHIP_REVIEW`, `GOLD_G` custody)
-- `frozen`: Ink `#4C3575` / Surface `#F3EFFA` (`PPATK_FREEZE`, `COURT_ORDER`, `Cuti Wajib` block leave, `QUARANTINED_DLQ`)
-- `info`: Ink `#154D8A` / Surface `#EDF4FC` (`DPS_REVIEW`, `QABDH_VERIFIED`, `SYNDICATED`)
-- `draft`: Ink `#4B5058` / Surface `#ECEAE4` (`DRAFT`, `REVERSED`, archived)
+**Six Semantic Accounting Triplets (1:1 PostgreSQL Status Mapping — Meaning Only, NEVER Decorative):**
 
-**Critical WCAG 1.4.11 Moat Law & Bronze Restraint Law:**
-- Direct Navy `#102A4C` touching Bronze `#855F26` fails non-text contrast (`2.51:1` Light / `1.19:1` Dark). **ALWAYS separate Navy and Bronze shapes with a `>= 4u–6u` negative-space moat on the `48×48` grid** (or white/limestone gap in UI).
-- Restrict `#855F26` Burnished Bronze **strictly** to: (a) 2px topbar institutional rule, (b) DPS / Sharia verified seals, (c) `GOLD_G` bullion custody markers, and (d) master logo isolated fulcrum core. **NEVER use Bronze for ordinary primary buttons.**
+| Tone | Light (`fg` / `bg` / `bd` · CR) | Dark (`fg` / `bg` / `bd` · CR) | PostgreSQL & Sharia Accounting Scope |
+| :--- | :--- | :--- | :--- |
+| **`credit`** | `#0D6843` / `#EAF6F0` / `#A6D8BF` (`6.15:1`) | `#5CD19E` / `#102B21` / `#1F5943` (`7.97:1`) | `POSTED`, `ACTIVE`, `VERIFIED`, `SETTLED`, `CURED`, `ZERO_VARIANCE`, `CREDIT` |
+| **`debit`** | `#A91E2C` / `#FDF0F1` / `#E9B5BA` (`6.50:1`) | `#F07B85` / `#32161B` / `#692B34` (`6.22:1`) | `REJECTED`, `OVERDUE`, `SHORTFALL_OPEN`, `BREACHED`, `VARIANCE`, `DEBIT`, `Ta'zir` warning |
+| **`pending`** | `#8A5200` / `#FDF5E6` / `#E8CA8C` (`5.89:1`) | `#E8B55D` / `#2E2311` / `#634A22` (`8.21:1`) | `INAU`, `INAU_4EYES`, `AWAITING_APPROVAL`, `PENDING_DPS`, `HARDSHIP_REVIEW`, `PENDING_RETURN` |
+| **`frozen`** | `#4C3575` / `#F3EFFA` / `#C9BBE6` (`8.94:1`) | `#B99EF0` / `#221B33` / `#4A3A70` (`7.24:1`) | `LEGAL_HOLD`, `PPATK_FREEZE`, `COURT_ORDER`, `BLOCK_ALL`, `ON_BLOCK_LEAVE` (*Cuti Wajib*), `QUARANTINED_DLQ` |
+| **`info`** | `#154D8A` / `#EDF4FC` / `#B5D0EE` (`7.70:1`) | `#7EB8F5` / `#12243A` / `#254A75` (`7.51:1`) | `DPS_REVIEW`, `QABDH_VERIFIED`, `OFF_BS_ADMIN`, `SYNDICATED`, **`262100 صندوق الأموال الخيرية (Dana Kebajikan)`** |
+| **`draft`** | `#4B5058` / `#ECEAE4` / `#CFCBC1` (`6.75:1`) | `#B5BFCE` / `#222B3B` / `#3A475E` (`7.66:1`) | `DRAFT`, `SUBMITTED`, `CLOSED`, `ARCHIVED`, `REVERSED`, `VOIDED` |
 
-### 7.2 Typography — **System 3: Contemporary Humanist Clarity (`next/font/google`)**
-- **Latin (`en`, `id`):** `Source Sans 3` (`400/500/600/700`), mandatory `font-variant-numeric: tabular-nums lining-nums` (`"tnum" 1, "lnum" 1`) on every numeric column, balance, KPI, and schedule.
-- **Arabic (`ar`):** `Noto Sans Arabic` (`400/500/600/700`), optical scale `105%`, `letter-spacing: 0`, NO synthetic bold.
-- **Monospace (GL codes, CIF, IBAN, SHA-256 hashes, SQL identifiers):** `Source Code Pro` (`400/500/600`).
+**Critical Moat Law & Bronze Restraint Law:**
+- Direct contact between Navy `#102A4C` and Light Bronze `#855F26` yields `2.51:1` (`1.19:1` in Dark) — **ALWAYS separate Navy and Bronze shapes with a `>= 4u–6u` negative-space moat** (or use reverse satin bronze `#D8B26E` on `#102A4C` Navy chrome for `7.21:1` AAA).
+- Restrict Bronze strictly to: (1) `2px` topbar institutional rule (`#D8B26E`), (2) `DPS` Sharia attestation seals & `WS-03` shield core, (3) `GOLD_G` bullion custody & `WS-13` ingot (`POJK 17/2024`), and (4) master logo fulcrum core. **NEVER use Bronze on ordinary primary CTA buttons.**
 
-### 7.3 The 5 Mandatory Institutional Desk UX Laws (Re-skinning `src/components/odoo-kit/`)
-1. **Stone-and-Paper Depth:** Canvas `#F6F5F2`, sheets `#FFFFFF`, `1px #E2DFD7` hairline, sharp `6px` radius. Zero bubbly SaaS pills.
-2. **Directional Chevron Pipeline (`>>> | >>> | >>>` LTR · `<<< | <<< | <<<` RTL):** Sticky `41px` `.o_form_statusbar` using `27px` `clip-path: polygon()` interlocking chevrons with `6px` miter. Completed = `#EFEDE8 / #4B5058`, Current = `#102A4C / #F9FAFB` bold, Future = `#F6F5F2 / #63686F`. **In `dir='rtl'`, flip the chevron polygon vertices horizontally** so progression flows right-to-left.
-3. **Hierarchical Control Panel (`61px`) & Smart Stat Buttons (`oe_button_box`):** Left/Start = `Parent / Child` H1 breadcrumb. Right/End = rectangular `33px` live-count buttons in `tabular-nums` + `32×27px` view switcher (`List | Kanban | Pivot | Split`).
-4. **63% Form Sheet / 37% (`max 530px`) Sticky Forensic Audit Rail:** Main column = 2-column institutional form + `39px` `<notebook>` tabs with crisp `2px #102A4C` active underline. Side rail = sticky Four-Eyes Maker/Checker/DPS/Timestamp/SHA-256 chatter feed.
-5. **RTL Non-Mirroring Logo Law & Ornamental Restraint:** Flip `[Mark | Wordmark]` flex order in Arabic — **NEVER apply `scaleX(-1)` to the brand logo mark!** Reuse `Sources/design/12_app_module_logos_vector_svg_sprite.svg` for launcher icons (monochrome Navy default, Bronze only for Bullion/DPS). Apply a subtle `2%–3%` opacity Girih/Khatam geometric SVG watermark **only** on printable PDF contracts, sign-in panels, and empty states — **never** behind ledger tables or KPIs.
+### 7.3 Typography — **System 3: Contemporary Humanist Clarity (`next/font/google`)**
 
-### 7.4 Drop-In CSS Tokens for `src/app/globals.css` (Upgrading Legacy Emerald)
+- **Latin (`en`, `id`):** `Source Sans 3` (`400/500/600/700`, `0.486` x-height) — `15px` body (`LH 1.55`), `14.5px` standard table cell / `13.5px` compact GL (`LH 1.42`), `20px` breadcrumb H1, `34px` hero balance; mandatory `font-variant-numeric: tabular-nums lining-nums` (`"tnum" 1, "lnum" 1`) on every figure.
+- **Arabic (`ar`):** `Noto Sans Arabic` (`400/500/600/700`) — **`105%` optical scale** (`15.75px` body), **`letter-spacing: 0 !important`**, **`font-synthesis: none`**, explicit leading (`1.70` body / `1.62` table / `1.38` headings), strip `text-transform: uppercase`. Wrap mixed Arabic/Latin legal phrases (e.g., `<bdi>صندوق الأموال الخيرية</bdi> (Dana Kebajikan)`) in `<bdi class="bss-bdi">` (`unicode-bidi: isolate`) so parentheses never invert.
+- **Monospace (Identifiers):** `Source Code Pro` (`400/500/600`, exact `0.486` x-height binary metric twin) — `13.5px`, slashed zero (`"zero" 1`), `unicode-bidi: isolate; direction: ltr` for GL codes (`262100`), CIF, IBAN, contract refs, and `SHA-256` hashes.
+
+### 7.4 Harmonized 16-Workspace SVG Sprite Registry (`public/brand/modules-sprite.svg`)
+
+All 16 `<symbol>` icons share the `48×48` even-integer grid, `6–8u` stems, `45°` chamfers, `>= 4u` moats, and CSS custom-property ink roles (`--bss-ico-*`). **Only `WS-03` and `WS-13` carry Bronze:**
+
+| WS | Symbol ID (`modules-sprite.svg`) | Ink Roles | WS | Symbol ID (`modules-sprite.svg`) | Ink Roles |
+| :-: | :--- | :--- | :-: | :--- | :--- |
+| `WS-01` | `#ws-01-core-control` | Navy + Info | `WS-09` | `#ws-09-contracts` | Navy + Info + Credit |
+| `WS-02` | `#ws-02-ledger` | Navy + Credit | `WS-10` | `#ws-10-collateral` | Frozen + Navy |
+| `WS-03` | `#ws-03-governance` | Navy + **Bronze** (DPS, `6u` moat) | `WS-11` | `#ws-11-collections` | Debit + Navy |
+| `WS-04` | `#ws-04-products` | Info + Navy + Credit | `WS-12` | `#ws-12-pools-treasury` | Navy + Credit |
+| `WS-05` | `#ws-05-parties` | Info + Navy | `WS-13` | `#ws-13-bullion` | **Bronze** (`GOLD_G`) + Navy (`8u` moat) |
+| `WS-06` | `#ws-06-procurement` | Navy + Credit | `WS-14` | `#ws-14-social-finance` | Navy + Credit |
+| `WS-07` | `#ws-07-cash-teller` | Navy + Credit | `WS-15` | `#ws-15-rules-studio` | Navy + Info |
+| `WS-08` | `#ws-08-deposits` | Credit + Navy | `WS-16` | `#ws-16-reports-bi` | Navy + Info + Credit |
+
+### 7.5 The 5 Mandatory Institutional Desk UX Laws & A4 `@media print` Akad Layout
+1. **Stone-and-Paper Depth:** Canvas `#F6F5F2` (Dark `#0E131B`), sheets `#FFFFFF` (Dark `#151C27`), `1px` hairline border, sharp `6px` sheet radius, `4px` controls, `3px` badges. Zero bubbly SaaS pills.
+2. **Directional Interlocking Chevron Pipeline (`>>>` LTR · `<<<` RTL):** Sticky `41px` `.o_form_statusbar` with `27px` `clip-path: polygon()` chevrons (`-5px` inline-start interlock, `9px` miter tip) placed **directly on `<li class="odoo-chevron">`** so `:first-child`, `:last-child`, and `:only-child` mirror accurately in `[dir="rtl"]`. Completed `#EFEDE8/#4B5058`, Active `#102A4C/#F9FAFB` bold, Upcoming `#F6F5F2/#63686F`.
+3. **Hierarchical Control Panel (`61px`) & Smart Stat Buttons (`oe_button_box`):** Start = `Parent / Child` H1 breadcrumb. End = `33px` live-count `.oe_stat_button`s in `tabular-nums` + `32×27px` 4-mode view switcher (`List | Kanban | Pivot | Split`) + Navy primary CTA.
+4. **63% Form Sheet / 37% (`max 530px`) Sticky Forensic Audit Rail:** `.o_form_split` (`minmax(0,1fr) minmax(0,min(37%,530px))`) pairing 2-column form metadata + `39px` `<notebook>` tabs (`2px` Navy active underline) with sticky Maker/Checker/`DPS_SC_MEM`/Timestamp/`SHA-256` audit rail.
+5. **RTL Non-Mirroring, "Girih-on-Stone, Pure-Paper-on-Sheet" & Single-Source A4 Akad Print:** Never `scaleX(-1)` Concept A. Apply the uncolored etched `public/brand/girih-watermark.svg` lattice broadly across **stone & document surfaces** — **`1.8%` light / `2.2%` dark** on the ambient canvas floor (`body::before`), 16-Workspace App Launcher backdrop (`.bss-girih-stone`), Statusbar margin, and sign-in panel; **`2.5%`** on A4 printable *Akad* PDFs (`.bss-akad` with `100% K` `mono-black.svg`, `UU 24/2009 Pasal 31` dual-column Indonesian/Arabic layout, `<bdi>` mixed-script isolation, 4-column signature grid, and `SHA-256` footer), certificates, DPS headers, and `.bss-empty` states — while keeping **`0%` pattern** behind crisp solid `#FFFFFF` / `#151C27` Form Sheets, ledger tables, KPI card bodies, form inputs, and audit rail entries.
+
+### 7.6 Drop-In CSS Tokens & LTR/RTL Chevron Engine (Full File: `docs/design/bss-direction-a.tokens.css`)
 ```css
 :root {
-  --bss-bg-canvas: #f6f5f2;     --bss-surface: #ffffff;      --bss-surface-alt: #efede8;
-  --bss-border: #e2dfd7;        --bss-input-border: #7c786e;
-  --bss-navy: #102a4c;          --bss-navy-hover: #0b1f3a;   --bss-bronze: #855f26;
-  --bss-ink: #171b21;           --bss-ink-secondary: #4b5058; --bss-ink-muted: #63686f;
-  --bss-credit-ink: #0d6843;    --bss-credit-bg: #eaf6f0;
-  --bss-debit-ink: #a91e2c;     --bss-debit-bg: #fdf0f1;
-  --bss-pending-ink: #8a5200;   --bss-pending-bg: #fdf5e6;
-  --bss-frozen-ink: #4c3575;    --bss-frozen-bg: #f3effa;
-  --bss-info-ink: #154d8a;      --bss-info-bg: #edf4fc;
-  --bss-draft-ink: #4b5058;     --bss-draft-bg: #eceae4;
+  color-scheme: light;
+  --bss-canvas: #f6f5f2;        --bss-sheet: #ffffff;        --bss-sheet-alt: #efede8;
+  --bss-sunken: #f6f5f2;        --bss-hover: #f7f5f0;        --bss-selected: #e9eef5;
+  --bss-hairline: #e2dfd7;      --bss-control: #7c786e;      --bss-focus: #1e4e8c;
+  --bss-primary: #102a4c;       --bss-primary-hover: #0b1f3a;--bss-on-primary: #f9fafb;
+  --bss-accent: #855f26;        --bss-accent-soft: #f5efe4;
+  --bss-topbar: #102a4c;        --bss-topbar-rule: #d8b26e;  /* 7.21:1 AAA on Navy */
+  --bss-ink: #171b21;           --bss-ink-2: #4b5058;        --bss-ink-3: #63686f;
+  --bss-credit-fg: #0d6843;     --bss-credit-bg: #eaf6f0;    --bss-credit-bd: #a6d8bf;
+  --bss-debit-fg: #a91e2c;      --bss-debit-bg: #fdf0f1;     --bss-debit-bd: #e9b5ba;
+  --bss-pending-fg: #8a5200;    --bss-pending-bg: #fdf5e6;   --bss-pending-bd: #e8ca8c;
+  --bss-frozen-fg: #4c3575;     --bss-frozen-bg: #f3effa;    --bss-frozen-bd: #c9bbe6;
+  --bss-info-fg: #154d8a;       --bss-info-bg: #edf4fc;      --bss-info-bd: #b5d0ee;
+  --bss-draft-fg: #4b5058;      --bss-draft-bg: #eceae4;     --bss-draft-bd: #cfcbc1;
 }
 [data-theme="dark"] {
-  --bss-bg-canvas: #0e131b;     --bss-surface: #151c27;      --bss-surface-alt: #1c2433;
-  --bss-border: #2a3446;        --bss-input-border: #4a5870;
-  --bss-navy: #78ace8;          --bss-bronze: #d8b26e;
-  --bss-ink: #eef1f5;           --bss-ink-secondary: #b4bcc8; --bss-ink-muted: #8893a4;
+  color-scheme: dark;
+  --bss-canvas: #0e131b;        --bss-sheet: #151c27;        --bss-sheet-alt: #1c2433;
+  --bss-sunken: #11171f;        --bss-hover: #202a3b;        --bss-selected: #1b2a40;
+  --bss-hairline: #2a3446;      --bss-control: #6d7c94;      --bss-focus: #8ec0f5;
+  --bss-primary: #78ace8;       --bss-primary-hover: #94bef0;--bss-on-primary: #0c1522;
+  --bss-accent: #d8b26e;        --bss-accent-soft: #2a2419;
+  --bss-topbar: #0a0f16;        --bss-topbar-rule: #d8b26e;
+  --bss-ink: #eef1f5;           --bss-ink-2: #b5bfce;        --bss-ink-3: #8c98ab;
+  --bss-credit-fg: #5cd19e;     --bss-credit-bg: #102b21;    --bss-credit-bd: #1f5943;
+  --bss-debit-fg: #f07b85;      --bss-debit-bg: #32161b;     --bss-debit-bd: #692b34;
+  --bss-pending-fg: #e8b55d;    --bss-pending-bg: #2e2311;   --bss-pending-bd: #634a22;
+  --bss-frozen-fg: #b99ef0;     --bss-frozen-bg: #221b33;    --bss-frozen-bd: #4a3a70;
+  --bss-info-fg: #7eb8f5;       --bss-info-bg: #12243a;      --bss-info-bd: #254a75;
+  --bss-draft-fg: #b5bfce;      --bss-draft-bg: #222b3b;     --bss-draft-bd: #3a475e;
 }
+/* Full interlocking LTR/RTL chevrons (:first-child, :last-child, :only-child), Arabic 105% calibration,
+   63/37 split, @media print A4 Akad, and legacy --mizan-* bridge -> copy verbatim from docs/design/bss-direction-a.tokens.css */
 [dir="rtl"] .odoo-chevron {
-  padding: 0 18px 0 14px;
+  letter-spacing: 0;
   clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 9px 100%, 0 50%);
 }
+[dir="rtl"] .odoo-chevron:first-child { clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); }
+[dir="rtl"] .odoo-chevron:last-child  { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+[dir="rtl"] .odoo-chevron:only-child  { clip-path: none; }
+.bss-mark { transform: none !important; } /* RTL Non-Mirroring Logo Law */
 ```
 
 ---

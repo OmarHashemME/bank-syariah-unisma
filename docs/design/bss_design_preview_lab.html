@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-density="standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Syariah Simulator (BSS) — Interactive Design System Preview Lab</title>
+  <link id="bss-favicon" rel="icon" type="image/svg+xml" href="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       BSS Direction A — Deep Institutional Authority · System 3 Typography
+       Self-contained preview lab (mirrors docs/design/bss-direction-a.tokens.css)
+       ======================================================================== */
+    :root {
+      color-scheme: light;
+      --font-sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-arabic: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      --font-mono: "Source Code Pro", Consolas, ui-monospace, monospace;
+
+      --bss-canvas: #f6f5f2;
+      --bss-sheet: #ffffff;
+      --bss-sheet-alt: #efede8;
+      --bss-sunken: #f6f5f2;
+      --bss-hover: #f7f5f0;
+      --bss-selected: #e9eef5;
+      --bss-hairline: #e2dfd7;
+      --bss-control: #7c786e;
+
+      --bss-primary: #102a4c;
+      --bss-primary-hover: #0b1f3a;
+      --bss-primary-active: #081629;
+      --bss-on-primary: #f9fafb;
+      --bss-focus: #1e4e8c;
+      --bss-accent: #855f26;
+      --bss-accent-soft: #f5efe4;
+
+      --bss-ink: #171b21;
+      --bss-ink-2: #4b5058;
+      --bss-ink-3: #63686f;
+
+      --bss-topbar: #102a4c;
+      --bss-on-topbar: #ffffff;
+      --bss-topbar-rule: #d8b26e;
+
+      --bss-credit-fg: #0d6843;  --bss-credit-bg: #eaf6f0;  --bss-credit-bd: #a6d8bf;
+      --bss-debit-fg: #a91e2c;   --bss-debit-bg: #fdf0f1;   --bss-debit-bd: #e9b5ba;
+      --bss-pending-fg: #8a5200; --bss-pending-bg: #fdf5e6; --bss-pending-bd: #e8ca8c;
+      --bss-frozen-fg: #4c3575;  --bss-frozen-bg: #f3effa;  --bss-frozen-bd: #c9bbe6;
+      --bss-info-fg: #154d8a;    --bss-info-bg: #edf4fc;    --bss-info-bd: #b5d0ee;
+      --bss-draft-fg: #4b5058;   --bss-draft-bg: #eceae4;   --bss-draft-bd: #cfcbc1;
+
+      --bss-ico-primary: #102a4c;
+      --bss-ico-info: #154d8a;
+      --bss-ico-credit: #0d6843;
+      --bss-ico-debit: #a91e2c;
+      --bss-ico-frozen: #4c3575;
+      --bss-ico-bronze: #855f26;
+      --bss-logo-bracket: #102a4c;
+      --bss-logo-core: #855f26;
+
+      --bss-shadow-sheet: 0 1px 2px rgb(23 27 33 / 0.04);
+      --bss-shadow-raised: 0 4px 12px rgb(23 27 33 / 0.08);
+      --bss-ease: cubic-bezier(0.2, 0, 0, 1);
+      --bss-t-quick: 140ms;
+      --bss-t-settle: 220ms;
+
+      --odoo-navbar-h: 46px;
+      --odoo-control-panel-h: 61px;
+      --odoo-statusbar-h: 41px;
+      --odoo-chevron-h: 27px;
+      --odoo-smart-btn-h: 33px;
+      --odoo-notebook-tab-h: 39px;
+      --odoo-row-h: 40px;
+      --odoo-rail-max: 530px;
+
+      --girih-canvas-uri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23102A4C' stroke-opacity='0.020' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6ZM75.7 59.5L59.5 75.7H36.5L20.3 59.5V36.5L36.5 20.3H59.5L75.7 36.5ZM48 0L0 48L48 96L96 48ZM48 0V18M48 78V96M0 48H18M78 48H96'/%3E%3C/g%3E%3C/svg%3E");
+      --girih-uri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23102A4C' stroke-opacity='0.03' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6ZM75.7 59.5L59.5 75.7H36.5L20.3 59.5V36.5L36.5 20.3H59.5L75.7 36.5ZM48 0L0 48L48 96L96 48ZM48 0V18M48 78V96M0 48H18M78 48H96'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bss-canvas: #0e131b;
+      --bss-sheet: #151c27;
+      --bss-sheet-alt: #1c2433;
+      --bss-sunken: #11171f;
+      --bss-hover: #202a3b;
+      --bss-selected: #1b2a40;
+      --bss-hairline: #2a3446;
+      --bss-control: #6d7c94;
+
+      --bss-primary: #78ace8;
+      --bss-primary-hover: #94bef0;
+      --bss-primary-active: #a9cbf2;
+      --bss-on-primary: #0c1522;
+      --bss-focus: #8ec0f5;
+      --bss-accent: #d8b26e;
+      --bss-accent-soft: #2a2419;
+
+      --bss-ink: #eef1f5;
+      --bss-ink-2: #b5bfce;
+      --bss-ink-3: #8c98ab;
+
+      --bss-topbar: #0a0f16;
+      --bss-on-topbar: #eef1f5;
+      --bss-topbar-rule: #d8b26e;
+
+      --bss-credit-fg: #5cd19e;  --bss-credit-bg: #102b21;  --bss-credit-bd: #1f5943;
+      --bss-debit-fg: #f07b85;   --bss-debit-bg: #32161b;   --bss-debit-bd: #692b34;
+      --bss-pending-fg: #e8b55d; --bss-pending-bg: #2e2311; --bss-pending-bd: #634a22;
+      --bss-frozen-fg: #b99ef0;  --bss-frozen-bg: #221b33;  --bss-frozen-bd: #4a3a70;
+      --bss-info-fg: #7eb8f5;    --bss-info-bg: #12243a;    --bss-info-bd: #254a75;
+      --bss-draft-fg: #b5bfce;   --bss-draft-bg: #222b3b;   --bss-draft-bd: #3a475e;
+
+      --bss-ico-primary: #78ace8;
+      --bss-ico-info: #7eb8f5;
+      --bss-ico-credit: #5cd19e;
+      --bss-ico-debit: #f07b85;
+      --bss-ico-frozen: #b99ef0;
+      --bss-ico-bronze: #d8b26e;
+      --bss-logo-bracket: #78ace8;
+      --bss-logo-core: #d8b26e;
+
+      --bss-shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.25);
+      --bss-shadow-raised: 0 6px 16px rgb(0 0 0 / 0.4);
+      --girih-canvas-uri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23EEF1F5' stroke-opacity='0.026' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6ZM75.7 59.5L59.5 75.7H36.5L20.3 59.5V36.5L36.5 20.3H59.5L75.7 36.5ZM48 0L0 48L48 96L96 48ZM48 0V18M48 78V96M0 48H18M78 48H96'/%3E%3C/g%3E%3C/svg%3E");
+      --girih-uri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23EEF1F5' stroke-opacity='0.03' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6ZM75.7 59.5L59.5 75.7H36.5L20.3 59.5V36.5L36.5 20.3H59.5L75.7 36.5ZM48 0L0 48L48 96L96 48ZM48 0V18M48 78V96M0 48H18M78 48H96'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    [data-density="compact"] { --odoo-row-h: 34px; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bss-canvas);
+      background-image: var(--girih-canvas-uri);
+      background-size: 96px 96px;
+      color: var(--bss-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .bss-bdi { unicode-bidi: isolate; }
+
+    /* Arabic 105% optical parity, zero tracking, no synthetic bold */
+    [dir="rtl"] body, [dir="rtl"] {
+      font-family: var(--font-arabic), var(--font-sans);
+      font-size: 15.75px;
+      line-height: 1.7;
+      letter-spacing: 0 !important;
+      font-synthesis: none;
+    }
+    [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4,
+    [dir="rtl"] .micro, [dir="rtl"] th, [dir="rtl"] .bss-badge, [dir="rtl"] .odoo-chevron {
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+    [dir="rtl"] table { line-height: 1.62; }
+
+    :focus-visible { outline: 2px solid var(--bss-focus); outline-offset: 2px; border-radius: 2px; }
+
+    .bss-num {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+    }
+    .bss-code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+      letter-spacing: 0 !important;
+      unicode-bidi: isolate;
+      direction: ltr;
+    }
+    .bss-mark { flex: none; display: inline-block; transform: none !important; } /* RTL NON-MIRRORING LAW */
+
+    /* ========================================================================
+       Top Institutional Navigation Bar (46px Navy + 2px Burnished Bronze Rule)
+       ======================================================================== */
+    .o_main_navbar {
+      position: sticky; top: 0; z-index: 40;
+      height: var(--odoo-navbar-h);
+      background: var(--bss-topbar);
+      color: var(--bss-on-topbar);
+      box-shadow: inset 0 -2px 0 var(--bss-topbar-rule);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-inline: 16px;
+    }
+    .nav-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-brand-name { font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; }
+    .nav-brand-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      padding: 2px 6px; border-radius: 3px;
+      background: rgb(255 255 255 / 0.12); color: #d8b26e; border: 1px solid rgb(216 178 110 / 0.35);
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link {
+      color: rgb(255 255 255 / 0.8); text-decoration: none;
+      font-size: 12.5px; font-weight: 500; padding: 6px 10px; border-radius: 4px; white-space: nowrap;
+      transition: background-color var(--bss-t-quick) var(--bss-ease), color var(--bss-t-quick) var(--bss-ease);
+    }
+    .nav-link:hover, .nav-link.active { background: rgb(255 255 255 / 0.13); color: #fff; }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .seg-group {
+      display: inline-flex; border: 1px solid rgb(255 255 255 / 0.24); border-radius: 4px; overflow: hidden;
+      background: rgb(255 255 255 / 0.06);
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: rgb(255 255 255 / 0.82);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 9px; cursor: pointer;
+      transition: background-color var(--bss-t-quick) var(--bss-ease), color var(--bss-t-quick) var(--bss-ease);
+    }
+    .seg-btn:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+    .seg-btn[aria-pressed="true"] { background: #ffffff; color: #102a4c; }
+    .top-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 28px; padding-inline: 10px; border-radius: 4px;
+      border: 1px solid rgb(255 255 255 / 0.24); background: rgb(255 255 255 / 0.08);
+      color: #ffffff; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: background-color var(--bss-t-quick) var(--bss-ease);
+      white-space: nowrap;
+    }
+    .top-btn:hover { background: rgb(255 255 255 / 0.18); }
+
+    /* ========================================================================
+       Main Shell & Section Framing
+       ======================================================================== */
+    .lab-wrap { max-width: 1420px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 28px; }
+    .lab-section { scroll-margin-top: 64px; display: grid; gap: 14px; }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--bss-hairline); padding-bottom: 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 19px; font-weight: 600; color: var(--bss-ink); }
+    .section-sub { font-size: 13px; color: var(--bss-ink-2); }
+    .sheet {
+      background: var(--bss-sheet); border: 1px solid var(--bss-hairline);
+      border-radius: 6px; box-shadow: var(--bss-shadow-sheet); padding: 20px;
+    }
+    .micro {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--bss-ink-3);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; padding-inline: 12px; border-radius: 4px; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background-color var(--bss-t-quick) var(--bss-ease), border-color var(--bss-t-quick) var(--bss-ease), color var(--bss-t-quick) var(--bss-ease);
+    }
+    .btn-primary { background: var(--bss-primary); color: var(--bss-on-primary); border: 1px solid var(--bss-primary); }
+    .btn-primary:hover { background: var(--bss-primary-hover); border-color: var(--bss-primary-hover); }
+    .btn-secondary { background: var(--bss-sheet); color: var(--bss-ink); border: 1px solid var(--bss-control); }
+    .btn-secondary:hover { background: var(--bss-hover); }
+    .btn-sm { height: 27px; padding-inline: 10px; font-size: 11.5px; }
+
+    /* Semantic Badges */
+    .bss-badge {
+      display: inline-flex; align-items: center; gap: 5px; height: 21px; padding-inline: 7px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.02em; border-radius: 3px; border: 1px solid; white-space: nowrap;
+    }
+    .bss-badge[data-tone="credit"]  { color: var(--bss-credit-fg);  background: var(--bss-credit-bg);  border-color: var(--bss-credit-bd); }
+    .bss-badge[data-tone="debit"]   { color: var(--bss-debit-fg);   background: var(--bss-debit-bg);   border-color: var(--bss-debit-bd); }
+    .bss-badge[data-tone="pending"] { color: var(--bss-pending-fg); background: var(--bss-pending-bg); border-color: var(--bss-pending-bd); }
+    .bss-badge[data-tone="frozen"]  { color: var(--bss-frozen-fg);  background: var(--bss-frozen-bg);  border-color: var(--bss-frozen-bd); }
+    .bss-badge[data-tone="info"]    { color: var(--bss-info-fg);    background: var(--bss-info-bg);    border-color: var(--bss-info-bd); }
+    .bss-badge[data-tone="draft"]   { color: var(--bss-draft-fg);   background: var(--bss-draft-bg);   border-color: var(--bss-draft-bd); }
+    .bss-badge[data-tone="bronze"]  { color: var(--bss-accent);     background: var(--bss-accent-soft); border-color: color-mix(in srgb, var(--bss-accent) 42%, transparent); }
+
+    /* ========================================================================
+       Section 1: Mizan Vault Stress Test
+       ======================================================================== */
+    .logo-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .logo-grid { grid-template-columns: 1fr; } }
+    .scale-row {
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px;
+      padding: 18px; border-radius: 6px; background: var(--bss-canvas); border: 1px solid var(--bss-hairline);
+    }
+    .scale-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .scale-box {
+      position: relative; display: grid; place-items: center;
+      background: var(--bss-sheet); border: 1px solid var(--bss-hairline); border-radius: 4px;
+    }
+    .moat-overlay { display: none; position: absolute; inset: 0; pointer-events: none; }
+    .show-grid .moat-overlay { display: block; }
+    .polarity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .pol-card {
+      border-radius: 6px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      border: 1px solid var(--bss-hairline); text-align: center;
+    }
+    .pol-card span { font-size: 11px; font-weight: 600; }
+    .lockup-list { display: grid; gap: 10px; }
+    .lockup-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 16px; border-radius: 6px; border: 1px solid var(--bss-hairline); background: var(--bss-canvas);
+    }
+    .bss-lockup { display: inline-flex; align-items: center; gap: 12px; }
+    .lockup-title-lat { font-family: var(--font-sans); font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; color: var(--bss-ink); }
+    .lockup-sub-lat { font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; color: var(--bss-ink-2); }
+    .lockup-title-ar { font-family: var(--font-arabic); font-size: 20px; font-weight: 700; letter-spacing: 0; line-height: 1.38; color: var(--bss-ink); }
+    .lockup-sub-ar { font-family: var(--font-arabic); font-size: 12.5px; font-weight: 500; color: var(--bss-ink-2); }
+
+    /* ========================================================================
+       Section 2: Color Swatches & Typography
+       ======================================================================== */
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--bss-hairline); border-radius: 6px; overflow: hidden;
+      background: var(--bss-sheet); cursor: pointer; text-align: start; padding: 0; font-family: inherit;
+      transition: border-color var(--bss-t-quick) var(--bss-ease), transform var(--bss-t-quick) var(--bss-ease);
+    }
+    .swatch:hover { border-color: var(--bss-primary); transform: translateY(-1px); }
+    .swatch-chip { height: 46px; display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 8px; font-size: 10.5px; font-weight: 600; }
+    .swatch-meta { padding: 8px 10px; display: grid; gap: 2px; }
+    .swatch-name { font-size: 12.5px; font-weight: 600; color: var(--bss-ink); }
+    .swatch-role { font-size: 11px; color: var(--bss-ink-3); }
+    .triplet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+    .triplet-card {
+      border-radius: 6px; padding: 12px; border: 1px solid var(--bss-hairline); background: var(--bss-canvas);
+      display: grid; gap: 6px;
+    }
+
+    /* ========================================================================
+       Section 3: 16-Workspace Launcher Grid
+       ======================================================================== */
+    .launcher-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .search-input {
+      height: 32px; min-width: 240px; padding-inline: 10px; border-radius: 4px;
+      border: 1px solid var(--bss-control); background: var(--bss-sheet); color: var(--bss-ink);
+      font-family: inherit; font-size: 13px;
+    }
+    .ws-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px;
+      background-color: var(--bss-canvas); background-image: var(--girih-canvas-uri); background-size: 96px 96px;
+      padding: 16px; border-radius: 6px; border: 1px solid var(--bss-hairline);
+    }
+    .ws-tile {
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start;
+      padding: 13px; border-radius: 6px; border: 1px solid var(--bss-hairline);
+      background: var(--bss-sheet); text-align: start; cursor: pointer; font-family: inherit; color: var(--bss-ink);
+      transition: border-color var(--bss-t-quick) var(--bss-ease), background-color var(--bss-t-quick) var(--bss-ease), transform var(--bss-t-quick) var(--bss-ease);
+    }
+    .ws-tile:hover { border-color: var(--bss-primary); background: var(--bss-hover); transform: translateY(-1px); }
+    .ws-tile[aria-pressed="true"] { border-color: var(--bss-primary); background: var(--bss-selected); }
+    .ws-icon-well {
+      width: 52px; height: 52px; border-radius: 6px; display: grid; place-items: center;
+      background: var(--bss-canvas); border: 1px solid var(--bss-hairline);
+    }
+    .ws-icon-well svg { width: 38px; height: 38px; }
+    .ws-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ws-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-top: 3px; color: var(--bss-ink); }
+    .ws-meta { font-size: 11px; color: var(--bss-ink-3); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ws-preview-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 6px; background: var(--bss-sheet-alt); border: 1px solid var(--bss-hairline);
+      font-size: 12.5px;
+    }
+
+    /* ========================================================================
+       Section 4: Odoo-Institutional Murabaha & GL Workbench
+       ======================================================================== */
+    .workbench-frame {
+      border: 1px solid var(--bss-hairline); border-radius: 6px; overflow: hidden;
+      background-color: var(--bss-canvas); background-image: var(--girih-canvas-uri); background-size: 96px 96px;
+      box-shadow: var(--bss-shadow-sheet);
+    }
+    /* 61px Control Panel */
+    .o_control_panel {
+      min-height: var(--odoo-control-panel-h); background: var(--bss-sheet);
+      border-bottom: 1px solid var(--bss-hairline);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .o_breadcrumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; font-size: 19px; font-weight: 600; }
+    .o_breadcrumb a { color: var(--bss-primary); text-decoration: none; font-weight: 500; font-size: 15px; }
+    .o_breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .o_breadcrumb .sep { color: var(--bss-ink-3); font-weight: 400; }
+    .cp-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .oe_button_box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .oe_stat_button {
+      display: inline-flex; align-items: center; gap: 8px; height: var(--odoo-smart-btn-h);
+      padding-inline: 10px; background: var(--bss-sheet); color: var(--bss-ink-2);
+      border: 1px solid var(--bss-hairline); border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 12px;
+      transition: background-color var(--bss-t-quick) var(--bss-ease), border-color var(--bss-t-quick) var(--bss-ease);
+    }
+    .oe_stat_button:hover { background: var(--bss-hover); border-color: var(--bss-control); }
+    .oe_stat_button[aria-pressed="true"] { border-color: var(--bss-primary); background: var(--bss-selected); }
+    .oe_stat_button .o_stat_value { color: var(--bss-primary); font-weight: 700; font-size: 13.5px; }
+    .view-switcher {
+      display: inline-flex; border: 1px solid var(--bss-control); border-radius: 4px; overflow: hidden; background: var(--bss-sheet);
+    }
+    .view-btn {
+      width: 32px; height: 27px; border: 0; border-inline-end: 1px solid var(--bss-hairline);
+      background: transparent; color: var(--bss-ink-2); cursor: pointer; display: grid; place-items: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .view-btn:last-child { border-inline-end: 0; }
+    .view-btn[aria-pressed="true"] { background: var(--bss-selected); color: var(--bss-primary); }
+
+    /* 41px Status Bar + Interlocking Chevrons (>>> LTR / <<< RTL) */
+    .o_form_statusbar {
+      min-height: var(--odoo-statusbar-h); background: var(--bss-canvas);
+      border-bottom: 1px solid var(--bss-hairline);
+      padding: 6px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .chevron-track { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .odoo-chevron {
+      position: relative; display: inline-flex; align-items: center; height: var(--odoo-chevron-h);
+      margin-inline-start: -5px; padding-block: 0; padding-inline: 18px 14px;
+      border: 0; font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; line-height: 1;
+      white-space: nowrap; cursor: pointer;
+      background: var(--bss-sunken); color: var(--bss-ink-3);
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
+      transition: background-color var(--bss-t-settle) var(--bss-ease), color var(--bss-t-settle) var(--bss-ease);
+    }
+    .odoo-chevron > button {
+      all: unset; display: inline-flex; align-items: center; height: 100%; cursor: pointer;
+    }
+    .odoo-chevron > button:focus-visible { outline: 2px solid var(--bss-focus); outline-offset: -2px; }
+    .odoo-chevron:first-child {
+      margin-inline-start: 0; padding-inline-start: 12px;
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+      border-start-start-radius: 4px; border-end-start-radius: 4px;
+    }
+    .odoo-chevron:last-child {
+      padding-inline-end: 12px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
+      border-start-end-radius: 4px; border-end-end-radius: 4px;
+    }
+    .odoo-chevron:only-child {
+      margin-inline-start: 0; padding-inline: 12px; clip-path: none; border-radius: 4px;
+    }
+    .odoo-chevron[data-state="completed"] { background: var(--bss-sheet-alt); color: var(--bss-ink-2); }
+    .odoo-chevron[data-state="active"]    { background: var(--bss-primary); color: var(--bss-on-primary); font-weight: 700; }
+    .odoo-chevron[data-state="upcoming"]  { background: var(--bss-sunken); color: var(--bss-ink-3); box-shadow: inset 0 0 0 1px var(--bss-hairline); }
+    .odoo-chevron:hover:not([data-state="active"]) { background: var(--bss-hover); color: var(--bss-ink); }
+
+    [dir="rtl"] .odoo-chevron {
+      clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 9px 100%, 0 50%);
+    }
+    [dir="rtl"] .odoo-chevron:first-child {
+      clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%);
+    }
+    [dir="rtl"] .odoo-chevron:last-child {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+    }
+    [dir="rtl"] .odoo-chevron:only-child {
+      clip-path: none;
+    }
+
+    /* 63% Form Sheet / 37% (max 530px) Sticky Forensic Audit Rail */
+    .o_form_split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(37%, var(--odoo-rail-max)));
+      gap: 16px; padding: 16px; align-items: start;
+    }
+    @media (max-width: 1060px) { .o_form_split { grid-template-columns: minmax(0, 1fr); } }
+    .o_form_sheet {
+      background: var(--bss-sheet); border: 1px solid var(--bss-hairline);
+      border-radius: 6px; box-shadow: var(--bss-shadow-sheet); padding: 22px; min-width: 0;
+    }
+    .sheet-header {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--bss-hairline); padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .meta-dl {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px;
+      margin: 0 0 18px; font-size: 13.5px;
+    }
+    @media (max-width: 720px) { .meta-dl { grid-template-columns: 1fr; } }
+    .meta-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--bss-hairline); padding-bottom: 6px;
+    }
+    .meta-row dt { color: var(--bss-ink-2); font-weight: 600; font-size: 12.5px; flex-shrink: 0; }
+    .meta-row dd { margin: 0; text-align: end; font-weight: 500; color: var(--bss-ink); min-width: 0; }
+    .bss-bronze-mark {
+      color: var(--bss-accent); border-inline-start: 3px solid var(--bss-accent);
+      background: var(--bss-accent-soft); padding: 3px 8px; border-radius: 3px; font-weight: 600;
+    }
+
+    /* 39px Notebook Tabs */
+    .notebook-tabs {
+      display: flex; align-items: flex-end; gap: 4px; height: var(--odoo-notebook-tab-h);
+      border-bottom: 1px solid var(--bss-hairline); overflow-x: auto;
+    }
+    .o_notebook_tab {
+      display: inline-flex; align-items: center; gap: 6px; height: 38px; padding-inline: 12px;
+      border: 0; border-bottom: 2px solid transparent; background: transparent;
+      color: var(--bss-ink-2); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: color var(--bss-t-quick) var(--bss-ease), border-color var(--bss-t-quick) var(--bss-ease);
+    }
+    .o_notebook_tab:hover { color: var(--bss-ink); }
+    .o_notebook_tab[aria-selected="true"] { color: var(--bss-primary); border-bottom-color: var(--bss-primary); }
+    .tab-count {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 3px;
+      background: var(--bss-sheet-alt); color: var(--bss-ink-2);
+    }
+    .o_notebook_tab[aria-selected="true"] .tab-count { background: var(--bss-selected); color: var(--bss-primary); }
+    .tab-panel { padding-top: 14px; }
+    .tab-panel[hidden] { display: none; }
+
+    /* OdooDataTable */
+    .table-wrap { border: 1px solid var(--bss-hairline); border-radius: 6px; overflow-x: auto; background: var(--bss-sheet); }
+    table.bss-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: start; }
+    table.bss-table thead th {
+      height: var(--odoo-row-h); padding: 0 11px; background: var(--bss-sheet-alt);
+      border-bottom: 1px solid var(--bss-hairline);
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--bss-ink-2); white-space: nowrap; text-align: start;
+    }
+    table.bss-table th.num, table.bss-table td.num { text-align: end; }
+    table.bss-table tbody tr {
+      height: var(--odoo-row-h); border-bottom: 1px solid var(--bss-hairline);
+      transition: background-color var(--bss-t-quick) var(--bss-ease); cursor: pointer;
+    }
+    table.bss-table tbody tr:last-child { border-bottom: 0; }
+    table.bss-table tbody tr:hover { background: var(--bss-hover); }
+    table.bss-table tbody tr.selected {
+      background: var(--bss-selected);
+      box-shadow: inset 3px 0 0 var(--bss-primary);
+    }
+    [dir="rtl"] table.bss-table tbody tr.selected { box-shadow: inset -3px 0 0 var(--bss-primary); }
+    table.bss-table tbody td { padding: 6px 11px; vertical-align: middle; }
+    table.bss-table tfoot td {
+      background: var(--bss-sheet-alt); border-top: 1px solid var(--bss-hairline);
+      padding: 8px 11px; font-size: 12px;
+    }
+    .gold-cell { color: var(--bss-accent); font-weight: 600; }
+    .totals-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .total-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 4px;
+      border: 1px solid var(--bss-hairline); background: var(--bss-sheet); font-size: 12px;
+    }
+    .total-pill.gold {
+      background: var(--bss-accent-soft); border-color: color-mix(in srgb, var(--bss-accent) 45%, transparent);
+      color: var(--bss-accent);
+    }
+
+    /* Sticky Forensic Audit Rail */
+    .o_audit_rail {
+      position: sticky; top: 58px;
+      background: var(--bss-sheet); border: 1px solid var(--bss-hairline);
+      border-radius: 6px; box-shadow: var(--bss-shadow-sheet); overflow: hidden;
+    }
+    .rail-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; background: var(--bss-sheet-alt); border-bottom: 1px solid var(--bss-hairline);
+    }
+    .rail-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--bss-hairline); }
+    .rail-tab {
+      border: 0; border-bottom: 2px solid transparent; background: var(--bss-canvas);
+      padding: 8px 10px; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--bss-ink-2); cursor: pointer;
+    }
+    .rail-tab[aria-selected="true"] { background: var(--bss-sheet); color: var(--bss-primary); border-bottom-color: var(--bss-primary); }
+    .rail-body { padding: 12px; max-height: 490px; overflow-y: auto; display: grid; gap: 9px; }
+    .audit-card {
+      border: 1px solid var(--bss-hairline); border-radius: 5px; background: var(--bss-canvas);
+      padding: 10px 11px; display: grid; gap: 5px; font-size: 12px;
+    }
+    .audit-card.dps-sealed { border-inline-start: 3px solid var(--bss-accent); }
+    .audit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .audit-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      border-top: 1px solid var(--bss-hairline); padding-top: 6px; margin-top: 2px;
+      font-size: 11px; color: var(--bss-ink-3);
+    }
+    .hash-btn {
+      border: 1px solid var(--bss-hairline); background: var(--bss-sheet); color: var(--bss-ink-2);
+      border-radius: 3px; padding: 1px 6px; cursor: pointer; font-family: var(--font-mono); font-size: 10.5px;
+    }
+    .hash-btn:hover { border-color: var(--bss-primary); color: var(--bss-primary); }
+    .note-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--bss-hairline); background: var(--bss-sheet-alt); }
+    .note-form input {
+      flex: 1; height: 30px; padding-inline: 8px; border-radius: 4px;
+      border: 1px solid var(--bss-control); background: var(--bss-sheet); color: var(--bss-ink); font-family: inherit; font-size: 12px;
+    }
+
+    /* Empty State & A4 Akad Girih Watermark */
+    .bss-empty {
+      position: relative; border: 1px dashed var(--bss-hairline); border-radius: 6px;
+      padding: 44px 20px; text-align: center; background-color: var(--bss-sheet);
+      background-image: var(--girih-uri); background-size: 96px 96px;
+    }
+    .akad-preview {
+      border: 1px solid var(--bss-hairline); border-radius: 6px; padding: 28px;
+      background-color: #ffffff; color: #171b21;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23102A4C' stroke-opacity='0.028' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6ZM75.7 59.5L59.5 75.7H36.5L20.3 59.5V36.5L36.5 20.3H59.5L75.7 36.5ZM48 0L0 48L48 96L96 48Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 96px 96px;
+    }
+    .akad-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; font-size: 13px; }
+    @media (max-width: 780px) { .akad-cols { grid-template-columns: 1fr; } }
+    .akad-sigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; }
+    @media (max-width: 780px) { .akad-sigs { grid-template-columns: repeat(2, 1fr); } }
+    .akad-sig { border-top: 1px solid #171b21; padding-top: 6px; font-size: 11px; color: #4b5058; }
+
+    /* Toast */
+    .toast {
+      position: fixed; inset-block-end: 18px; inset-inline-end: 18px; z-index: 60;
+      background: #102a4c; color: #f9fafb; border: 1px solid #855f26;
+      padding: 8px 14px; border-radius: 4px; font-size: 12.5px; font-weight: 600;
+      box-shadow: var(--bss-shadow-raised); opacity: 0; pointer-events: none;
+      transform: translateY(6px); transition: opacity 160ms var(--bss-ease), transform 160ms var(--bss-ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; }
+    }
+    @page { size: A4; margin: 18mm 16mm; }
+    @media print {
+      body { background: #fff !important; background-image: none !important; color: #000 !important; }
+      .o_main_navbar, #sec-logo, #sec-palette, #sec-workspaces, #sec-workbench, .no-print, .toast { display: none !important; }
+      .lab-wrap { padding: 0; }
+      .akad-preview { border: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       EMBEDDED 16-WORKSPACE SPRITE + CONCEPT A MIZAN VAULT (100% file:// safe)
+       Mirrors public/brand/modules-sprite.svg & public/brand/favicon.svg
+       ======================================================================== -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="brand-mizan-vault" viewBox="0 0 48 48">
+        <path fill="var(--bss-logo-bracket, #102A4C)" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+        <rect fill="var(--bss-logo-core, #855F26)" x="18" y="18" width="12" height="12"/>
+      </symbol>
+      <symbol id="brand-mizan-vault-16" viewBox="0 0 48 48">
+        <path fill="var(--bss-logo-bracket, #102A4C)" d="M3 33V9L9 3H33V12H12V33ZM45 15V39L39 45H15V36H36V15Z"/>
+        <rect fill="var(--bss-logo-core, #855F26)" x="18" y="18" width="12" height="12"/>
+      </symbol>
+      <symbol id="brand-mizan-vault-rev" viewBox="0 0 48 48">
+        <path fill="#FFFFFF" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+        <rect fill="#D8B26E" x="18" y="18" width="12" height="12"/>
+      </symbol>
+      <symbol id="brand-mizan-vault-k" viewBox="0 0 48 48">
+        <path fill="#000000" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+        <rect fill="#000000" x="18" y="18" width="12" height="12"/>
+      </symbol>
+      <symbol id="brand-mizan-vault-w" viewBox="0 0 48 48">
+        <path fill="#FFFFFF" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+        <rect fill="#FFFFFF" x="18" y="18" width="12" height="12"/>
+      </symbol>
+
+      <!-- 16 Harmonized Workspace Symbols -->
+      <symbol id="ws-01-core-control" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M12 6H36L42 12V36L36 42H12L6 36V12ZM14 12L12 14V34L14 36H34L36 34V14L34 12Z"/>
+        <path fill="var(--bss-ico-info, #154D8A)" d="M22 16H26V22H32V26H22Z"/>
+      </symbol>
+      <symbol id="ws-02-ledger" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M6 8H22V40H6ZM12 14V34H16V14Z"/>
+        <path fill="var(--bss-ico-credit, #0D6843)" fill-rule="evenodd" d="M26 8H42V40H26ZM32 14V34H36V14Z"/>
+      </symbol>
+      <symbol id="ws-03-governance" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M8 12L24 4L40 12V28L24 44L8 28ZM14 16V26L24 36L34 26V16L24 10Z"/>
+        <rect fill="var(--bss-ico-bronze, #855F26)" x="20" y="18" width="8" height="8"/>
+      </symbol>
+      <symbol id="ws-04-products" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-info, #154D8A)" d="M8 8H40V14H8ZM8 20H40V26H8Z"/>
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M8 32H28V40H8Z"/>
+        <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="32" width="8" height="8"/>
+      </symbol>
+      <symbol id="ws-05-parties" viewBox="0 0 48 48">
+        <rect fill="var(--bss-ico-info, #154D8A)" x="18" y="6" width="12" height="14"/>
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M8 42V32L14 26H34L40 32V42Z"/>
+      </symbol>
+      <symbol id="ws-06-procurement" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M6 18L24 6L42 18V40H34V22H14V40H6Z"/>
+        <rect fill="var(--bss-ico-credit, #0D6843)" x="18" y="28" width="12" height="12"/>
+      </symbol>
+      <symbol id="ws-07-cash-teller" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M4 10H44V38H4ZM10 16V32H38V16Z"/>
+        <rect fill="var(--bss-ico-credit, #0D6843)" x="18" y="22" width="12" height="4"/>
+      </symbol>
+      <symbol id="ws-08-deposits" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-credit, #0D6843)" d="M20 6H28V16H34L24 26L14 16H20Z"/>
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M6 28H12V36H36V28H42V42H6Z"/>
+      </symbol>
+      <symbol id="ws-09-contracts" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M6 10H42V16H28V40H20V16H6Z"/>
+        <rect fill="var(--bss-ico-info, #154D8A)" x="6" y="22" width="10" height="14"/>
+        <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="22" width="10" height="14"/>
+      </symbol>
+      <symbol id="ws-10-collateral" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-frozen, #4C3575)" d="M14 20V12L20 6H28L34 12V20H28V14L26 12H22L20 14V20Z"/>
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M8 24H40V44H8ZM22 30V38H26V30Z"/>
+      </symbol>
+      <symbol id="ws-11-collections" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-debit, #A91E2C)" fill-rule="evenodd" d="M24 4L46 42H2ZM24 16L12 36H36Z"/>
+        <rect fill="var(--bss-ico-primary, #102A4C)" x="22" y="26" width="4" height="6"/>
+      </symbol>
+      <symbol id="ws-12-pools-treasury" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M24 4L38 10L44 24L38 38L24 44L10 38L4 24L10 10ZM24 12L14 16L12 24L14 32L24 36L34 32L36 24L34 16Z"/>
+        <path fill="var(--bss-ico-credit, #0D6843)" d="M24 18L30 24L24 30L18 24Z"/>
+      </symbol>
+      <symbol id="ws-13-bullion" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-bronze, #855F26)" d="M14 10H34L40 26H8Z"/>
+        <rect fill="var(--bss-ico-primary, #102A4C)" x="4" y="34" width="40" height="6"/>
+      </symbol>
+      <symbol id="ws-14-social-finance" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M4 22L24 6L44 22V30L24 14L4 30Z"/>
+        <path fill="var(--bss-ico-credit, #0D6843)" d="M10 32H18V42H10ZM20 32H28V42H20ZM30 32H38V42H30Z"/>
+      </symbol>
+      <symbol id="ws-15-rules-studio" viewBox="0 0 48 48">
+        <path fill="var(--bss-ico-primary, #102A4C)" d="M20 4H28V12H20ZM6 36H14V44H6ZM34 36H42V44H34Z"/>
+        <path fill="var(--bss-ico-info, #154D8A)" d="M22 16H26V22H40V32H36V26H12V32H8V22H22Z"/>
+      </symbol>
+      <symbol id="ws-16-reports-bi" viewBox="0 0 48 48">
+        <rect fill="var(--bss-ico-primary, #102A4C)" x="8" y="26" width="8" height="14"/>
+        <rect fill="var(--bss-ico-info, #154D8A)" x="20" y="16" width="8" height="24"/>
+        <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="8" width="8" height="32"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ========================================================================
+       46px Global Navigation Bar (+ 2px Burnished Bronze Rule)
+       ======================================================================== -->
+  <header class="o_main_navbar">
+    <div class="nav-brand">
+      <svg class="bss-mark" width="26" height="26" aria-hidden="true"><use href="#brand-mizan-vault-rev"/></svg>
+      <span class="nav-brand-name" data-i18n="brandName">Bank Syariah Simulator</span>
+      <span class="nav-brand-tag">DIRECTION A · LAB</span>
+    </div>
+
+    <nav class="nav-links" aria-label="Lab sections">
+      <a class="nav-link" href="#sec-logo" data-i18n="navLogo">1. Mizan Vault</a>
+      <a class="nav-link" href="#sec-palette" data-i18n="navPalette">2. Colors &amp; Type</a>
+      <a class="nav-link" href="#sec-workspaces" data-i18n="navWorkspaces">3. 16 Workspaces</a>
+      <a class="nav-link" href="#sec-workbench" data-i18n="navWorkbench">4. Murabaha Workbench</a>
+      <a class="nav-link" href="#sec-print" data-i18n="navPrint">5. A4 Akad Print</a>
+    </nav>
+
+    <div class="nav-controls">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button class="seg-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button class="seg-btn" data-lang="id" aria-pressed="false">ID</button>
+        <button class="seg-btn" data-lang="ar" aria-pressed="false">AR</button>
+      </div>
+      <button class="top-btn" id="btn-theme" title="Toggle Theme (Alt+Shift+D)">
+        <span id="theme-label">Dark Mode</span>
+      </button>
+      <button class="top-btn" id="btn-density" title="Toggle Table Density">
+        <span id="density-label">Dense GL</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="lab-wrap">
+
+    <!-- ======================================================================
+         SECTION 1: CONCEPT A — THE MIZAN VAULT STRESS TEST
+         ====================================================================== -->
+    <section class="lab-section" id="sec-logo">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="sec1Title">1. Concept A — “The Mizan Vault” Geometric Stress Test</h2>
+          <div class="section-sub" data-i18n="sec1Sub">48×48 even-integer grid · C2 180° debit-credit symmetry · mandatory 6u WCAG 1.4.11 negative-space moat · RTL Non-Mirroring Law</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-grid-overlay" aria-pressed="false" data-i18n="toggleGrid">Toggle 48×48 Grid &amp; 6u Moat</button>
+      </div>
+
+      <div class="logo-grid">
+        <div class="sheet" id="logo-stress-card">
+          <div class="micro" style="margin-bottom:10px" data-i18n="scaleLadder">Optical Scale Ladder (16px Pixel-Hinted Optical Cut → 128px Master)</div>
+          <div class="scale-row">
+            <div class="scale-item">
+              <div class="scale-box" style="width:32px;height:32px"><svg class="bss-mark" width="16" height="16"><use href="#brand-mizan-vault-16"/></svg></div>
+              <span class="bss-code">16px*</span>
+            </div>
+            <div class="scale-item">
+              <div class="scale-box" style="width:40px;height:40px"><svg class="bss-mark" width="24" height="24"><use href="#brand-mizan-vault"/></svg></div>
+              <span class="bss-code">24px</span>
+            </div>
+            <div class="scale-item">
+              <div class="scale-box" style="width:68px;height:68px"><svg class="bss-mark" width="48" height="48"><use href="#brand-mizan-vault"/></svg></div>
+              <span class="bss-code">48px</span>
+            </div>
+            <div class="scale-item">
+              <div class="scale-box" style="width:160px;height:160px">
+                <svg class="bss-mark" width="128" height="128"><use href="#brand-mizan-vault"/></svg>
+                <svg class="moat-overlay" viewBox="0 0 60 60" width="160" height="160" aria-hidden="true">
+                  <!-- Clear-space 1x (6u each side visual frame) & 6u moat markers -->
+                  <rect x="6" y="6" width="48" height="48" fill="none" stroke="#1E4E8C" stroke-width="0.35" stroke-dasharray="1.5 1.5"/>
+                  <rect x="18" y="18" width="24" height="24" fill="none" stroke="#A91E2C" stroke-width="0.4" stroke-dasharray="1 1"/>
+                  <line x1="18" y1="30" x2="24" y2="30" stroke="#A91E2C" stroke-width="0.6"/>
+                  <line x1="36" y1="30" x2="42" y2="30" stroke="#A91E2C" stroke-width="0.6"/>
+                  <circle cx="30" cy="30" r="1" fill="#A91E2C"/>
+                  <text x="30" y="4.5" text-anchor="middle" font-size="3" fill="#1E4E8C" font-family="monospace">48×48 grid · 1x = 12u</text>
+                  <text x="30" y="58" text-anchor="middle" font-size="3" fill="#A91E2C" font-family="monospace">6u moat (2px @ 16px) · centroid (24,24)</text>
+                </svg>
+              </div>
+              <span class="bss-code">128px Master</span>
+            </div>
+          </div>
+
+          <div class="polarity-grid">
+            <div class="pol-card" style="background:#f6f5f2;color:#171b21">
+              <svg class="bss-mark" width="40" height="40" style="--bss-logo-bracket:#102a4c;--bss-logo-core:#855f26"><use href="#brand-mizan-vault"/></svg>
+              <span>Light Limestone</span>
+              <span class="bss-code" style="font-size:10px;color:#4b5058">13.21:1 / 5.26:1</span>
+            </div>
+            <div class="pol-card" style="background:#0e131b;color:#eef1f5;border-color:#2a3446">
+              <svg class="bss-mark" width="40" height="40" style="--bss-logo-bracket:#78ace8;--bss-logo-core:#d8b26e"><use href="#brand-mizan-vault"/></svg>
+              <span>Dark Obsidian</span>
+              <span class="bss-code" style="font-size:10px;color:#b5bfce">7.86:1 / 9.32:1</span>
+            </div>
+            <div class="pol-card" style="background:#102a4c;color:#ffffff;border-color:#102a4c">
+              <svg class="bss-mark" width="40" height="40"><use href="#brand-mizan-vault-rev"/></svg>
+              <span>Reverse on Navy</span>
+              <span class="bss-code" style="font-size:10px;color:#d8b26e">14.41:1 / 7.21:1</span>
+            </div>
+            <div class="pol-card" style="background:#ffffff;color:#000000;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='96' height='96'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='0.035' stroke-width='1'%3E%3Cpath d='M48 26L54.4 32.4H63.6V41.6L70 48L63.6 54.4V63.6H54.4L48 70L41.6 63.6H32.4V54.4L26 48L32.4 41.6V32.4H41.6Z'/%3E%3C/g%3E%3C/svg%3E&quot;)">
+              <svg class="bss-mark" width="40" height="40"><use href="#brand-mizan-vault-k"/></svg>
+              <span>100% K Print Seal</span>
+              <span class="bss-code" style="font-size:10px;color:#4b5058">21.00:1 · A4 Akad</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="micro" style="margin-bottom:10px" data-i18n="lockupsTitle">Trilingual Lockups — Strict RTL Non-Mirroring Verification</div>
+          <div class="lockup-list">
+            <div class="lockup-box" dir="ltr">
+              <div class="bss-lockup">
+                <svg class="bss-mark" width="40" height="40"><use href="#brand-mizan-vault"/></svg>
+                <div>
+                  <div class="lockup-title-lat">Bank Syariah Simulator</div>
+                  <div class="lockup-sub-lat">Institutional Islamic Core Banking · EN</div>
+                </div>
+              </div>
+              <span class="bss-badge" data-tone="info">LTR · 1x gap</span>
+            </div>
+
+            <div class="lockup-box" dir="ltr">
+              <div class="bss-lockup">
+                <svg class="bss-mark" width="40" height="40"><use href="#brand-mizan-vault"/></svg>
+                <div>
+                  <div class="lockup-title-lat">Bank Syariah Simulator</div>
+                  <div class="lockup-sub-lat">Sistem Perbankan Syariah · KCS Malang · ID</div>
+                </div>
+              </div>
+              <span class="bss-badge" data-tone="info">LTR · UU 24/2009</span>
+            </div>
+
+            <div class="lockup-box" dir="rtl">
+              <div class="bss-lockup">
+                <svg class="bss-mark" width="40" height="40"><use href="#brand-mizan-vault"/></svg>
+                <div>
+                  <div class="lockup-title-ar">محاكي البنك الإسلامي</div>
+                  <div class="lockup-sub-ar">النظام المصرفي الإسلامي المؤسسي · AR</div>
+                </div>
+              </div>
+              <span class="bss-badge" data-tone="credit">RTL · Unflipped /</span>
+            </div>
+
+            <div class="lockup-box" style="background:var(--bss-sheet-alt)">
+              <div style="font-size:12.5px;color:var(--bss-ink-2)">
+                <strong style="color:var(--bss-ink)" data-i18n="rtlLawTitle">RTL Non-Mirroring Law:</strong>
+                <span data-i18n="rtlLawBody">Compare the AR lockup above with EN/ID — the flex reading order flips to place the seal at the right-hand start edge, while the diagonal vault breaches remain strictly <code>/</code> (never <code>scaleX(-1)</code>).</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: DIRECTION A PALETTE & SYSTEM 3 TYPOGRAPHY
+         ====================================================================== -->
+    <section class="lab-section" id="sec-palette">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="sec2Title">2. Direction A Palette, 6 Semantic Triplets &amp; System 3 Typography</h2>
+          <div class="section-sub" data-i18n="sec2Sub">Click any swatch to copy its live hex token · Observe WCAG 1.4.11 control borders and 105% Arabic optical parity</div>
+        </div>
+        <span class="bss-badge" data-tone="bronze" data-i18n="bronzeLawBadge">Bronze Restraint: Topbar 2px · DPS · GOLD_G · Logo Core</span>
+      </div>
+
+      <div class="sheet">
+        <div class="swatch-grid" id="swatch-grid"></div>
+        <div class="micro" style="margin-top:18px;margin-bottom:8px" data-i18n="tripletsHeading">6 Semantic Accounting Triplets (1:1 PostgreSQL Status Mapping — Meaning Only)</div>
+        <div class="triplet-grid" id="triplet-grid"></div>
+
+        <div class="micro" style="margin-top:18px;margin-bottom:10px" data-i18n="typoHeading">System 3 Bilingual Parity — Source Sans 3 (tnum/lnum) · Noto Sans Arabic (105%) · Source Code Pro (slashed zero)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px">
+          <div style="padding:14px;border-radius:6px;border:1px solid var(--bss-hairline);background:var(--bss-canvas)">
+            <div class="micro">Tabular Lining Numerals (`tnum`, `lnum`)</div>
+            <div style="margin-top:8px;display:grid;gap:2px;font-size:18px;font-weight:600">
+              <div style="display:flex;justify-content:space-between"><span>IDR Principal</span><span class="bss-num">1,111,111,000.00</span></div>
+              <div style="display:flex;justify-content:space-between"><span>IDR Margin</span><span class="bss-num">288,888,000.00</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--bss-accent)"><span>GOLD_G Rahn</span><span class="bss-num">125.000000 g</span></div>
+            </div>
+          </div>
+          <div style="padding:14px;border-radius:6px;border:1px solid var(--bss-hairline);background:var(--bss-canvas)" dir="rtl">
+            <div class="micro">التكافؤ البصري العربي (105% · letter-spacing: 0)</div>
+            <div style="margin-top:6px;font-family:var(--font-arabic);font-size:15.75px;line-height:1.7">
+              يُوجَّه رسم التأخير (<span class="bss-code">Ta'zir</span>) حصراً إلى الحساب
+              <span class="bss-code">262100</span>
+              <strong>صندوق الأموال الخيرية (Dana Kebajikan)</strong> ولا يُسجَّل إيراداً للبنك.
+            </div>
+          </div>
+          <div style="padding:14px;border-radius:6px;border:1px solid var(--bss-hairline);background:var(--bss-canvas)">
+            <div class="micro">Source Code Pro (0.486 x-height twin · slashed zero)</div>
+            <div class="bss-code" style="margin-top:8px;display:grid;gap:4px;font-size:13.5px">
+              <div>GL: <strong>262100</strong> · 101101 · 142100</div>
+              <div>REF: MUR-MLG-2026-00412 · CIF-008091</div>
+              <div>SHA: 9f4c8a2e71b30d55e1a0c4829b</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: ALL 16 HARMONIZED WORKSPACE LAUNCHER TILES
+         ====================================================================== -->
+    <section class="lab-section" id="sec-workspaces">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="sec3Title">3. Harmonized 16-Workspace Institutional Launcher (`modules-sprite.svg`)</h2>
+          <div class="section-sub" data-i18n="sec3Sub">278 / 278 PostgreSQL tables across 18 schemas · Only WS-03 (DPS Seal) and WS-13 (GOLD_G Bullion) carry Burnished Bronze</div>
+        </div>
+        <div class="launcher-bar">
+          <input type="search" class="search-input" id="ws-filter" placeholder="Filter 16 workspaces..." aria-label="Filter 16 workspaces">
+        </div>
+      </div>
+
+      <div class="ws-preview-bar" id="ws-preview-bar"></div>
+      <div class="ws-grid" id="ws-grid"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: INTERACTIVE ODOO-INSTITUTIONAL MURABAHA & GL WORKBENCH
+         ====================================================================== -->
+    <section class="lab-section" id="sec-workbench">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="sec4Title">4. Interactive Odoo-Institutional Murabaha &amp; GL Workbench</h2>
+          <div class="section-sub" data-i18n="sec4Sub">61px Control Panel · 33px Smart Stat Buttons · 41px Interlocking Chevrons (click any stage!) · 63% Form Sheet / 37% Sticky Four-Eyes Audit Rail</div>
+        </div>
+      </div>
+
+      <div class="workbench-frame">
+        <!-- 61px Control Panel -->
+        <div class="o_control_panel">
+          <h1 class="o_breadcrumb">
+            <a href="#sec-workspaces" data-i18n="crumbParent">Origination &amp; Financing</a>
+            <span class="sep">/</span>
+            <span class="bss-code" style="font-size:18px;font-weight:700">MUR-MLG-2026-00412</span>
+          </h1>
+
+          <div class="cp-right">
+            <div class="oe_button_box" role="group" aria-label="Smart stat buttons">
+              <button class="oe_stat_button" data-jump-tab="gl" aria-pressed="true">
+                <span class="o_stat_value bss-num">6</span>
+                <span data-i18n="statGl">GL Entries</span>
+              </button>
+              <button class="oe_stat_button" data-jump-tab="qabdh" aria-pressed="false">
+                <span class="o_stat_value bss-num">3</span>
+                <span data-i18n="statQabdh">Qabdh / BAST</span>
+              </button>
+              <button class="oe_stat_button" data-jump-tab="tazir" aria-pressed="false">
+                <span class="o_stat_value bss-num">1</span>
+                <span data-i18n="statTazir">Ta'zir 262100</span>
+              </button>
+              <button class="oe_stat_button" data-jump-tab="empty" aria-pressed="false">
+                <span class="o_stat_value bss-num">0</span>
+                <span data-i18n="statExceptions">Exceptions</span>
+              </button>
+            </div>
+
+            <div class="view-switcher" role="group" aria-label="View mode">
+              <button class="view-btn" data-view="list" aria-pressed="false" title="List">≡</button>
+              <button class="view-btn" data-view="kanban" aria-pressed="false" title="Kanban">⊞</button>
+              <button class="view-btn" data-view="pivot" aria-pressed="false" title="Pivot">⊟</button>
+              <button class="view-btn" data-view="split" aria-pressed="true" title="Split 63/37">◫</button>
+            </div>
+
+            <button class="btn btn-primary" id="btn-stage-cmd" data-i18n="btnPrimary">+ Post Installment</button>
+          </div>
+        </div>
+
+        <!-- 41px Status Bar with Interactive Interlocking Chevrons -->
+        <div class="o_form_statusbar">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="btn btn-primary btn-sm" id="btn-advance-stage" data-i18n="btnAdvance">Advance Stage →</button>
+            <button class="btn btn-secondary btn-sm" id="btn-prev-stage" data-i18n="btnRevert">← Previous</button>
+            <button class="btn btn-secondary btn-sm" id="btn-print-akad" data-i18n="btnPrintAkad">Print A4 Akad</button>
+          </div>
+          <ol class="chevron-track" id="chevron-track" aria-label="Murabaha workflow stages"></ol>
+        </div>
+
+        <!-- 63% Form Sheet / 37% (max 530px) Sticky Forensic Audit Rail -->
+        <div class="o_form_split">
+          <article class="o_form_sheet">
+            <div class="sheet-header">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                  <span style="font-size:18px;font-weight:700" data-i18n="contractTitle">Murabaha Asset Acquisition — Medical Diagnostic Scanner</span>
+                  <span class="bss-badge" data-tone="credit" id="live-stage-badge">POSTED</span>
+                </div>
+                <div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--bss-ink-2)">
+                  <span class="bss-badge" data-tone="bronze" data-i18n="dpsSeal">DPS Opini Syariah #OP-2026-041 · Verified</span>
+                  <span class="bss-badge" data-tone="info" data-i18n="qabdhBadge">Qabdh Verified · BAST-MLG-0881</span>
+                  <span class="bss-badge" data-tone="bronze">GOLD_G · POJK 17/2024</span>
+                </div>
+              </div>
+              <div style="text-align:end">
+                <div class="micro" data-i18n="totalReceivable">Total Murabaha Receivable</div>
+                <div class="bss-num" style="font-size:24px;font-weight:700;color:var(--bss-primary)">IDR 1,400,000,000.00</div>
+              </div>
+            </div>
+
+            <!-- 2-Column Institutional Metadata Grid -->
+            <dl class="meta-dl">
+              <div class="meta-row">
+                <dt data-i18n="fCustomer">Counterparty / CIF</dt>
+                <dd>RS Islam UNISMA Malang · <span class="bss-code">CIF-008091</span></dd>
+              </div>
+              <div class="meta-row">
+                <dt data-i18n="fBranch">Booking Office</dt>
+                <dd>KCS Malang Raya · <span class="bss-code">BR-MLG-01</span></dd>
+              </div>
+              <div class="meta-row">
+                <dt data-i18n="fPrincipal">Cost Price (Ra'sul Mal)</dt>
+                <dd><span class="bss-num">IDR 1,111,111,000.00</span></dd>
+              </div>
+              <div class="meta-row">
+                <dt data-i18n="fMargin">Agreed Margin (PSAK 402)</dt>
+                <dd><span class="bss-num">IDR 288,889,000.00</span></dd>
+              </div>
+              <div class="meta-row">
+                <dt data-i18n="fGold">Rahn Bullion Collateral</dt>
+                <dd><span class="bss-bronze-mark"><span class="bss-num">125.000000</span> <span class="bss-code">GOLD_G</span></span></dd>
+              </div>
+              <div class="meta-row">
+                <dt data-i18n="fTazir">Ta'zir Charity Account</dt>
+                <dd>
+                  <span class="bss-badge" data-tone="info">
+                    <span class="bss-code">262100</span> <bdi class="bss-bdi">صندوق الأموال الخيرية</bdi> (Dana Kebajikan)
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <!-- 39px Notebook Tabs -->
+            <div class="notebook-tabs" role="tablist" aria-label="Contract notebook tabs">
+              <button class="o_notebook_tab" role="tab" data-tab="gl" aria-selected="true">
+                <span data-i18n="tabGl">Multi-GAAP GL Entries</span> <span class="tab-count">6</span>
+              </button>
+              <button class="o_notebook_tab" role="tab" data-tab="qabdh" aria-selected="false">
+                <span data-i18n="tabQabdh">Qabdh &amp; Asset BAST</span> <span class="tab-count">3</span>
+              </button>
+              <button class="o_notebook_tab" role="tab" data-tab="tazir" aria-selected="false">
+                <span data-i18n="tabTazir">Ta'zir → 262100</span> <span class="tab-count">1</span>
+              </button>
+              <button class="o_notebook_tab" role="tab" data-tab="empty" aria-selected="false">
+                <span data-i18n="tabEmpty">Exceptions (Girih Empty State)</span> <span class="tab-count">0</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: Multi-GAAP GL Table -->
+            <div class="tab-panel" data-panel="gl">
+              <div class="table-wrap">
+                <table class="bss-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="colGl">GL Code</th>
+                      <th data-i18n="colAcct">Account &amp; Sharia Narrative</th>
+                      <th data-i18n="colUnit">Unit</th>
+                      <th class="num" data-i18n="colDr">Debit</th>
+                      <th class="num" data-i18n="colCr">Credit</th>
+                      <th data-i18n="colState">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gl-tbody">
+                    <tr class="selected">
+                      <td><span class="bss-code">142100</span></td>
+                      <td>Murabaha Receivables — Commercial</td>
+                      <td><span class="bss-code">IDR</span></td>
+                      <td class="num"><span class="bss-num">1,400,000,000.00</span></td>
+                      <td class="num"><span class="bss-num">0.00</span></td>
+                      <td><span class="bss-badge" data-tone="credit">POSTED</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="bss-code">141050</span></td>
+                      <td>Murabaha Inventory — Qabdh Asset Handover</td>
+                      <td><span class="bss-code">IDR</span></td>
+                      <td class="num"><span class="bss-num">0.00</span></td>
+                      <td class="num"><span class="bss-num">1,111,111,000.00</span></td>
+                      <td><span class="bss-badge" data-tone="credit">POSTED</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="bss-code">142190</span></td>
+                      <td>Deferred Murabaha Margin (Contra-Asset)</td>
+                      <td><span class="bss-code">IDR</span></td>
+                      <td class="num"><span class="bss-num">0.00</span></td>
+                      <td class="num"><span class="bss-num">288,889,000.00</span></td>
+                      <td><span class="bss-badge" data-tone="credit">POSTED</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="bss-code">101101</span></td>
+                      <td>Domestic Clearing / Cash Settlement (Ta'zir Inflow)</td>
+                      <td><span class="bss-code">IDR</span></td>
+                      <td class="num"><span class="bss-num">350,000.00</span></td>
+                      <td class="num"><span class="bss-num">0.00</span></td>
+                      <td><span class="bss-badge" data-tone="pending">INAU_4EYES</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="bss-code">262100</span></td>
+                      <td>
+                        <strong>صندوق الأموال الخيرية (Dana Kebajikan)</strong>
+                        <span class="bss-badge" data-tone="info" style="margin-inline-start:6px">Fatwa 123/2018</span>
+                      </td>
+                      <td><span class="bss-code">IDR</span></td>
+                      <td class="num"><span class="bss-num">0.00</span></td>
+                      <td class="num"><span class="bss-num">350,000.00</span></td>
+                      <td><span class="bss-badge" data-tone="pending">INAU_4EYES</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="bss-code">901400</span></td>
+                      <td>Off-BS Rahn Physical Bullion Safekeeping (Allocated Bar)</td>
+                      <td><span class="bss-badge" data-tone="bronze">GOLD_G</span></td>
+                      <td class="num gold-cell"><span class="bss-num">125.000000</span></td>
+                      <td class="num"><span class="bss-num">0.000000</span></td>
+                      <td><span class="bss-badge" data-tone="frozen">HOLD_LOCKED</span></td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="6">
+                        <div class="totals-strip">
+                          <span class="micro" data-i18n="assetSegLabel">Asset-Segregated Totals (Never Mixes Fiat + GOLD_G)</span>
+                          <div style="display:flex;flex-wrap:wrap;gap:8px">
+                            <span class="total-pill">
+                              <span class="bss-code">IDR</span>
+                              <span>DR = CR:</span>
+                              <strong class="bss-num">1,400,350,000.00</strong>
+                              <span class="bss-badge" data-tone="credit">0.00 VARIANCE</span>
+                            </span>
+                            <span class="total-pill gold">
+                              <span class="bss-code">GOLD_G</span>
+                              <span>Custody:</span>
+                              <strong class="bss-num">125.000000 g</strong>
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: Qabdh & BAST -->
+            <div class="tab-panel" data-panel="qabdh" hidden>
+              <div class="table-wrap">
+                <table class="bss-table">
+                  <thead>
+                    <tr><th>Doc Ref</th><th>Ownership Event</th><th>Timestamp (UTC)</th><th>SHA-256 Digest</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="bss-code">PO-MLG-0842</span></td><td>Bank Purchase Order to PT Medika Nusantara</td><td class="bss-num">2026-12-27 04:12</td><td class="bss-code">4a81f0c2e9d1…</td><td><span class="bss-badge" data-tone="credit">VERIFIED</span></td></tr>
+                    <tr><td><span class="bss-code">GRN-MLG-0879</span></td><td>Physical Inspection &amp; Bank Title Transfer (Qabdh Haqiqi)</td><td class="bss-num">2026-12-28 07:45</td><td class="bss-code">7c29e10b84a3…</td><td><span class="bss-badge" data-tone="info">QABDH_VERIFIED</span></td></tr>
+                    <tr><td><span class="bss-code">BAST-MLG-0881</span></td><td>Post-Akad Handover to RS Islam UNISMA</td><td class="bss-num">2026-12-29 03:20</td><td class="bss-code">9f4c8a2e71b3…</td><td><span class="bss-badge" data-tone="credit">SIGNED</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 3: Ta'zir -> 262100 -->
+            <div class="tab-panel" data-panel="tazir" hidden>
+              <div style="display:grid;gap:10px;padding:14px;border:1px solid var(--bss-hairline);border-radius:6px;background:var(--bss-canvas)">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                  <div>
+                    <span class="bss-code" style="font-size:14px;font-weight:700">262100</span>
+                    <strong style="margin-inline-start:6px"><bdi class="bss-bdi">صندوق الأموال الخيرية</bdi> (Dana Kebajikan)</strong>
+                  </div>
+                  <span class="bss-badge" data-tone="info">Anti-Commingling Sealed · Fatwa 123/2018</span>
+                </div>
+                <p style="margin:0;font-size:13.5px;color:var(--bss-ink-2)" data-i18n="tazirDesc">
+                  Late-payment Ta'zir charges from solvent counterparties route strictly to Account 262100 (<bdi class="bss-bdi">صندوق الأموال الخيرية</bdi> (Dana Kebajikan)) and are excluded from Mudarabah profit distribution pools and bank operating income.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px">
+                  <span>Charge Event: <span class="bss-code">TZR-2026-0019</span></span>
+                  <span>Amount: <strong class="bss-num">IDR 350,000.00</strong></span>
+                  <span>Solvency Verified: <span class="bss-badge" data-tone="credit">SOLVENT</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: Empty State with 2.5% Girih Watermark -->
+            <div class="tab-panel" data-panel="empty" hidden>
+              <div class="bss-empty">
+                <svg class="bss-mark" width="36" height="36" style="opacity:0.75;margin-bottom:8px"><use href="#brand-mizan-vault"/></svg>
+                <div style="font-size:15px;font-weight:600;color:var(--bss-ink)" data-i18n="emptyTitle">Zero Sharia or Accounting Exceptions</div>
+                <div style="font-size:13px;color:var(--bss-ink-2);margin-top:4px" data-i18n="emptySub">
+                  Notice the 2.5% Girih geometric security tile used exclusively on empty states, sign-in panels, and A4 PDFs — never behind operational tables.
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right 37% (max 530px) Sticky Forensic Four-Eyes Audit Rail -->
+          <aside class="o_audit_rail" aria-label="Forensic Four-Eyes Audit Rail">
+            <div class="rail-head">
+              <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700">
+                <svg width="16" height="16" aria-hidden="true"><use href="#ws-03-governance"/></svg>
+                <span data-i18n="railTitle">Forensic Four-Eyes Audit Rail</span>
+              </div>
+              <span class="bss-badge" data-tone="credit">SHA-256 CHAIN OK</span>
+            </div>
+
+            <div class="rail-tabs" role="tablist">
+              <button class="rail-tab" role="tab" data-rail-tab="audit" aria-selected="true" data-i18n="railAudit">Audit Trail (4)</button>
+              <button class="rail-tab" role="tab" data-rail-tab="notes" aria-selected="false" data-i18n="railNotes">Compliance Notes (2)</button>
+            </div>
+
+            <div class="rail-body" id="rail-body"></div>
+
+            <form class="note-form" id="note-form">
+              <input type="text" id="note-input" placeholder="Append immutable compliance note..." aria-label="Append compliance note">
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="btnAddNote">Log</button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: A4 @media print AKAD PDF PREVIEW (UU 24/2009 PASAL 31)
+         ====================================================================== -->
+    <section class="lab-section" id="sec-print">
+      <div class="section-head no-print">
+        <div>
+          <h2 data-i18n="sec5Title">5. Single-Source HTML → A4 Legal Akad Print Preview</h2>
+          <div class="section-sub" data-i18n="sec5Sub">Monochrome 100% K Mizan Vault seal · 2.5% Girih security tile · UU 24/2009 Pasal 31 bilingual governing columns · 4-Eyes + DPS signature grid</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="window.print()" data-i18n="btnTriggerPrint">Test @media print (Ctrl+P)</button>
+      </div>
+
+      <div class="akad-preview bss-akad">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <svg class="bss-mark" width="38" height="38"><use href="#brand-mizan-vault-k"/></svg>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:#000">BANK SYARIAH SIMULATOR · محاكي البنك الإسلامي</div>
+              <div style="font-size:11px;color:#4b5058">Kantor Cabang Syariah Malang · WORM Registry <span class="bss-code">DOC-2026-MUR-00412</span></div>
+            </div>
+          </div>
+          <div style="text-align:end;font-size:11px;color:#4b5058">
+            <div><strong>AKAD PEMBIAYAAN MURABAHAH</strong></div>
+            <div>PSAK 402 · Fatwa DSN-MUI 04/2000</div>
+          </div>
+        </div>
+
+        <div class="akad-cols">
+          <div dir="ltr">
+            <div style="font-size:11px;font-weight:700;color:#4b5058;margin-bottom:4px">PASAL 7 — TA'ZIR (BAHASA GOVERNING · UU 24/2009)</div>
+            <p style="margin:0;line-height:1.55">
+              Setiap denda keterlambatan (<em>Ta'zir</em>) yang dikenakan kepada Nasabah mampu yang menunda pembayaran secara lalai
+              wajib dibukukan seluruhnya ke rekening <span class="bss-code">262100</span> —
+              <strong><bdi class="bss-bdi">صندوق الأموال الخيرية</bdi> (Dana Kebajikan)</strong> sesuai Fatwa DSN-MUI No. 123/2018 dan bukan merupakan pendapatan Bank.
+            </p>
+          </div>
+          <div dir="rtl" style="font-family:var(--font-arabic);font-size:13.8px">
+            <div style="font-size:11.5px;font-weight:700;color:#4b5058;margin-bottom:4px">المادة ٧ — غرامة التعزير (النسخة العربية الموازية)</div>
+            <p style="margin:0;line-height:1.68">
+              يُقيَّد أي مبلغ تعزير يُفرض على العميل المليء المماطل حصراً في حساب
+              <span class="bss-code">262100</span> — <strong>صندوق الأموال الخيرية <bdi class="bss-bdi">(Dana Kebajikan)</bdi></strong>
+              ولا يجوز إدراجه ضمن أرباح البنك أو مجمّع توزيع أرباح المضاربة.
+            </p>
+          </div>
+        </div>
+
+        <div class="akad-sigs">
+          <div class="akad-sig"><strong>Nasabah / Counterparty</strong><br>RS Islam UNISMA Malang</div>
+          <div class="akad-sig"><strong>Maker (Inputter)</strong><br>RM-MLG-014 · Omar H.</div>
+          <div class="akad-sig"><strong>Checker (4-Eyes)</strong><br>BM-MLG-002 · Sarah H.</div>
+          <div class="akad-sig"><strong>DPS Sharia Attestation</strong><br>DPS_SC_MEM · #OP-2026-041</div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:8px;border-top:1px solid #d5d2c9;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:10px;color:#4b5058">
+          <span class="bss-code">WORM SHA-256: 9f4c8a2e71b30d55e1a0c4829b6d3f10a77e12c8e4b901f2d6a3c091847b2e11</span>
+          <span class="bss-code">BUSINESS DATE: 2026-12-30 · PAGE 1 / 1</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const state = { lang: 'en', theme: 'light', density: 'standard', stageIdx: 4, activeWs: 'WS-09', railTab: 'audit', activeTab: 'gl' };
+
+      const I18N = {
+        en: {
+          brandName: 'Bank Syariah Simulator',
+          navLogo: '1. Mizan Vault', navPalette: '2. Colors & Type', navWorkspaces: '3. 16 Workspaces', navWorkbench: '4. Murabaha Workbench', navPrint: '5. A4 Akad Print',
+          sec1Title: '1. Concept A — “The Mizan Vault” Geometric Stress Test',
+          sec1Sub: '48×48 even-integer grid · C2 180° debit-credit symmetry · mandatory 6u WCAG 1.4.11 negative-space moat · RTL Non-Mirroring Law',
+          toggleGrid: 'Toggle 48×48 Grid & 6u Moat',
+          scaleLadder: 'Optical Scale Ladder (16px Pixel-Hinted Optical Cut → 128px Master)',
+          lockupsTitle: 'Trilingual Lockups — Strict RTL Non-Mirroring Verification',
+          rtlLawTitle: 'RTL Non-Mirroring Law:',
+          rtlLawBody: 'Compare the AR lockup above with EN/ID — flex reading order flips to place the seal on the right start edge, while the diagonal breaches stay strictly / (never scaleX(-1)).',
+          sec2Title: '2. Direction A Palette, 6 Semantic Triplets & System 3 Typography',
+          sec2Sub: 'Click any swatch to copy its live hex token · Verified WCAG 1.4.11 control borders and 105% Arabic optical parity',
+          bronzeLawBadge: 'Bronze Restraint: Topbar 2px · DPS · GOLD_G · Logo Core',
+          tripletsHeading: '6 Semantic Accounting Triplets (1:1 PostgreSQL Status Mapping — Meaning Only)',
+          typoHeading: 'System 3 Bilingual Parity — Source Sans 3 (tnum/lnum) · Noto Sans Arabic (105%) · Source Code Pro (slashed zero)',
+          sec3Title: '3. Harmonized 16-Workspace Institutional Launcher (modules-sprite.svg)',
+          sec3Sub: '278 / 278 PostgreSQL tables across 18 schemas · Only WS-03 (DPS Seal) and WS-13 (GOLD_G Bullion) carry Burnished Bronze',
+          sec4Title: '4. Interactive Odoo-Institutional Murabaha & GL Workbench',
+          sec4Sub: '61px Control Panel · 33px Smart Stat Buttons · 41px Interlocking Chevrons (click any stage!) · 63% Form Sheet / 37% Sticky Four-Eyes Audit Rail',
+          crumbParent: 'Origination & Financing', statGl: 'GL Entries', statQabdh: 'Qabdh / BAST', statTazir: "Ta'zir 262100", statExceptions: 'Exceptions',
+          btnPrimary: '+ Post Installment', btnAdvance: 'Advance Stage →', btnRevert: '← Previous', btnPrintAkad: 'Print A4 Akad',
+          contractTitle: 'Murabaha Asset Acquisition — Medical Diagnostic Scanner',
+          dpsSeal: 'DPS Opini Syariah #OP-2026-041 · Verified', qabdhBadge: 'Qabdh Verified · BAST-MLG-0881',
+          totalReceivable: 'Total Murabaha Receivable', fCustomer: 'Counterparty / CIF', fBranch: 'Booking Office',
+          fPrincipal: "Cost Price (Ra'sul Mal)", fMargin: 'Agreed Margin (PSAK 402)', fGold: 'Rahn Bullion Collateral', fTazir: "Ta'zir Charity Account",
+          tabGl: 'Multi-GAAP GL Entries', tabQabdh: 'Qabdh & Asset BAST', tabTazir: "Ta'zir → 262100", tabEmpty: 'Exceptions (Girih Empty State)',
+          colGl: 'GL Code', colAcct: 'Account & Sharia Narrative', colUnit: 'Unit', colDr: 'Debit', colCr: 'Credit', colState: 'Status',
+          assetSegLabel: 'Asset-Segregated Totals (Never Mixes Fiat + GOLD_G)',
+          tazirDesc: "Late-payment Ta'zir charges from solvent counterparties route strictly to Account 262100 (صندوق الأموال الخيرية (Dana Kebajikan)) and are excluded from Mudarabah profit pools and operating income.",
+          emptyTitle: 'Zero Sharia or Accounting Exceptions',
+          emptySub: 'Notice the 2.5% Girih geometric security tile used exclusively on empty states, sign-in panels, and A4 PDFs — never behind operational tables.',
+          railTitle: 'Forensic Four-Eyes Audit Rail', railAudit: 'Audit Trail', railNotes: 'Compliance Notes', btnAddNote: 'Log',
+          sec5Title: '5. Single-Source HTML → A4 Legal Akad Print Preview',
+          sec5Sub: 'Monochrome 100% K Mizan Vault seal · 2.5% Girih security tile · UU 24/2009 Pasal 31 bilingual governing columns · 4-Eyes + DPS signatures',
+          btnTriggerPrint: 'Test @media print (Ctrl+P)',
+          stages: ['DRAFT', 'DPS_REVIEW', 'QABDH_VERIFIED', 'INAU_4EYES', 'POSTED', 'MATURED', 'CLOSED']
+        },
+        id: {
+          brandName: 'Bank Syariah Simulator',
+          navLogo: '1. Mizan Vault', navPalette: '2. Warna & Tipografi', navWorkspaces: '3. 16 Ruang Kerja', navWorkbench: '4. Meja Murabahah', navPrint: '5. Cetak Akad A4',
+          sec1Title: '1. Konsep A — Uji Tekanan Geometris “The Mizan Vault”',
+          sec1Sub: 'Grid bilangan genap 48×48 · simetri rotasi 180° Debit-Kredit · parit ruang negatif 6u WCAG 1.4.11 · Hukum Anti-Cermin RTL',
+          toggleGrid: 'Tampilkan Grid 48×48 & Parit 6u',
+          scaleLadder: 'Tangga Skala Optik (16px Pixel-Hinted → Master 128px)',
+          lockupsTitle: 'Lockup Trilingual — Verifikasi Anti-Cermin RTL',
+          rtlLawTitle: 'Hukum Anti-Cermin RTL:',
+          rtlLawBody: 'Bandingkan lockup AR dengan EN/ID — hanya urutan flex yang berbalik agar logo di sisi kanan, sementara celah diagonal tetap / (dilarang scaleX(-1)).',
+          sec2Title: '2. Palet Direction A, 6 Triplet Semantik & Tipografi Sistem 3',
+          sec2Sub: 'Klik warna untuk menyalin hex aktif · Border kontrol WCAG 1.4.11 terverifikasi dan skala optik Arab 105%',
+          bronzeLawBadge: 'Batas Perunggu: Garis 2px Atas · DPS · GOLD_G · Inti Logo',
+          tripletsHeading: '6 Triplet Akuntansi Semantik (Pemetaan 1:1 Status PostgreSQL)',
+          typoHeading: 'Paritas Bilingual Sistem 3 — Source Sans 3 (tnum/lnum) · Noto Sans Arabic (105%) · Source Code Pro',
+          sec3Title: '3. Peluncur 16 Ruang Kerja Institusional (modules-sprite.svg)',
+          sec3Sub: '278 / 278 tabel PostgreSQL di 18 skema · Hanya WS-03 (Segel DPS) & WS-13 (Bullion GOLD_G) memakai Perunggu',
+          sec4Title: '4. Meja Kerja Murabahah & Buku Besar Odoo-Institusional',
+          sec4Sub: 'Control Panel 61px · Smart Stat Buttons 33px · Chevron Saling Kunci 41px (klik tahap!) · Lembar 63% / Rel Audit 4-Mata 37%',
+          crumbParent: 'Origination & Pembiayaan', statGl: 'Jurnal GL', statQabdh: 'Bukti Qabdh', statTazir: "Ta'zir 262100", statExceptions: 'Pengecualian',
+          btnPrimary: '+ Catat Angsuran', btnAdvance: 'Tahap Berikutnya →', btnRevert: '← Sebelumnya', btnPrintAkad: 'Cetak Akad A4',
+          contractTitle: 'Pembiayaan Murabahah Aset — Pemindai Diagnostik Medis',
+          dpsSeal: 'Opini Syariah DPS #OP-2026-041 · Terverifikasi', qabdhBadge: 'Qabdh Sah · BAST-MLG-0881',
+          totalReceivable: 'Total Piutang Murabahah', fCustomer: 'Nasabah / CIF', fBranch: 'Kantor Cabang',
+          fPrincipal: 'Harga Perolehan (Pokok)', fMargin: 'Margin Disepakati (PSAK 402)', fGold: 'Agunan Emas Rahn', fTazir: "Rekening Ta'zir",
+          tabGl: 'Jurnal Buku Besar Multi-GAAP', tabQabdh: 'Qabdh & BAST Aset', tabTazir: "Ta'zir → 262100", tabEmpty: 'Pengecualian (State Kosong Girih)',
+          colGl: 'Kode GL', colAcct: 'Akun & Narasi Syariah', colUnit: 'Unit', colDr: 'Debit', colCr: 'Kredit', colState: 'Status',
+          assetSegLabel: 'Total Terpisah per Aset (Dilarang Mencampur Fiat + GOLD_G)',
+          tazirDesc: "Denda keterlambatan (Ta'zir) dari nasabah mampu dialirkan eksklusif ke akun 262100 (صندوق الأموال الخيرية (Dana Kebajikan)) dan dikecualikan dari bagi hasil Mudharabah maupun pendapatan bank.",
+          emptyTitle: 'Nol Pengecualian Syariah & Akuntansi',
+          emptySub: 'Perhatikan tanda air geometris Girih 2,5% yang hanya dipakai pada kondisi kosong, panel masuk, dan PDF A4 — tidak pernah di belakang tabel angka.',
+          railTitle: 'Rel Audit Forensik 4-Mata', railAudit: 'Jejak Audit', railNotes: 'Catatan Kepatuhan', btnAddNote: 'Catat',
+          sec5Title: '5. Pratinjau Cetak Akad Legal A4 (Sumber Tunggal HTML → PDF)',
+          sec5Sub: 'Segel Mizan Vault 100% K · Tanda air Girih 2,5% · Kolom paralel UU 24/2009 Pasal 31 · Blok tanda tangan 4-Mata & DPS',
+          btnTriggerPrint: 'Uji @media print (Ctrl+P)',
+          stages: ['DRAF', 'KAJIAN_DPS', 'QABDH_SAH', 'INAU_4MATA', 'TERBUKU', 'JATUH_TEMPO', 'SELESAI']
+        },
+        ar: {
+          brandName: 'محاكي البنك الإسلامي',
+          navLogo: '١. خزنة الميزان', navPalette: '٢. الألوان والخطوط', navWorkspaces: '٣. ١٦ مساحة عمل', navWorkbench: '٤. مكتب المرابحة', navPrint: '٥. طباعة العقد A4',
+          sec1Title: '١. المفهوم (أ) — اختبار التحمّل الهندسي لشعار «خزنة الميزان»',
+          sec1Sub: 'شبكة ٤٨×٤٨ بأعداد زوجية · تماثل دوراني ١٨٠° للمدين والدائن · خندق فراغ سلبي 6u لمعيار WCAG 1.4.11 · قانون عدم العكس في العربية',
+          toggleGrid: 'إظهار شبكة ٤٨×٤٨ وخندق 6u',
+          scaleLadder: 'سلّم القياس البصري (نسخة ١٦ بكسل المحسّنة ← المرجع ١٢٨ بكسل)',
+          lockupsTitle: 'التركيبات ثلاثية اللغات — التحقق من عدم عكس الشعار في العربية',
+          rtlLawTitle: 'قانون عدم العكس في العربية:',
+          rtlLawBody: 'قارن التركيبة العربية أعلاه بالإنجليزية: ينقلب ترتيب الصف فقط ليقود الشعار من اليمين، بينما تبقى الفتحات القطرية / كما هي تماماً دون scaleX(-1).',
+          sec2Title: '٢. لوحة ألوان Direction A، الثلاثيات الست، ونظام الخطوط ٣',
+          sec2Sub: 'انقر على أي لون لنسخ رمزه · حدود حقول معتمدة لمعيار WCAG 1.4.11 ومقياس بصري عربي ١٠٥٪',
+          bronzeLawBadge: 'تقييد البرونز: شريط علوي 2px · الهيئة الشرعية · ذهب GOLD_G · نواة الشعار',
+          tripletsHeading: 'ثلاثيات الحالات المحاسبية الست (مربوطة ١:١ بحالات قاعدة البيانات)',
+          typoHeading: 'التكافؤ ثنائي الخط — Source Sans 3 (أرقام جدولية) · Noto Sans Arabic (١٠٥٪) · Source Code Pro',
+          sec3Title: '٣. مشغّل مساحات العمل المؤسسية الـ ١٦ (modules-sprite.svg)',
+          sec3Sub: '٢٧٨ / ٢٧٨ جدولاً عبر ١٨ مخططاً · يقتصر البرونز حصراً على WS-03 (ختم الهيئة الشرعية) وWS-13 (سبائك الذهب GOLD_G)',
+          sec4Title: '٤. مكتب المرابحة ودفتر الأستاذ التفاعلي (Odoo-Institutional)',
+          sec4Sub: 'لوحة تحكم 61px · أزرار إحصائيات ذكية 33px · شريط مراحل سهمي متشابك <<< | <<< 41px · ورقة عمل ٦٣٪ / عمود تدقيق رباعي الأعين ٣٧٪',
+          crumbParent: 'التمويل والعقود الإسلامية', statGl: 'قيود الأستاذ', statQabdh: 'إثبات القبض', statTazir: 'تعزير 262100', statExceptions: 'استثناءات',
+          btnPrimary: '+ قيد قسط جديد', btnAdvance: 'المرحلة التالية ←', btnRevert: '→ السابقة', btnPrintAkad: 'طباعة عقد A4',
+          contractTitle: 'عقد تمويل مرابحة للأمر بالشراء — جهاز تشخيص طبي',
+          dpsSeal: 'رأي الهيئة الشرعية #OP-2026-041 · معتمد', qabdhBadge: 'القبض الشرعي محقّق · BAST-MLG-0881',
+          totalReceivable: 'إجمالي ذمم المرابحة', fCustomer: 'العميل / ملف CIF', fBranch: 'فرع القيد',
+          fPrincipal: 'ثمن الشراء (رأس المال)', fMargin: 'الربح المتفق عليه (PSAK 402)', fGold: 'رهن السبائك الذهبية', fTazir: 'حساب غرامة التعزير',
+          tabGl: 'قيود دفتر الأستاذ متعدد المعايير', tabQabdh: 'إثبات القبض والتسليم', tabTazir: 'التعزير ← 262100', tabEmpty: 'الاستثناءات (علامة مائية Girih)',
+          colGl: 'رمز الأستاذ', colAcct: 'الحساب والبيان الشرعي', colUnit: 'الوحدة', colDr: 'مدين', colCr: 'دائن', colState: 'الحالة',
+          assetSegLabel: 'مجاميع مفصولة حسب الأصل (يُحظر جمع النقد مع GOLD_G)',
+          tazirDesc: 'تُوجَّه غرامات التأخر (التعزير) على العميل المليء حصراً إلى الحساب 262100 (صندوق الأموال الخيرية (Dana Kebajikan)) وتُستبعد كلياً من أرباح البنك ومجمّعات المضاربة.',
+          emptyTitle: 'لا توجد استثناءات شرعية أو محاسبية',
+          emptySub: 'تظهر الزخرفة الهندسية الأمنية Girih بشفافية ٢.٥٪ حصراً في الشاشات الفارغة ولوحة الدخول وعقود PDF — ولا توضع أبداً خلف جداول الأرقام.',
+          railTitle: 'عمود التدقيق الجنائي رباعي الأعين', railAudit: 'سجل التدقيق', railNotes: 'ملاحظات الامتثال', btnAddNote: 'توثيق',
+          sec5Title: '٥. معاينة طباعة العقد القانوني A4 (مصدر واحد HTML → PDF)',
+          sec5Sub: 'ختم خزنة الميزان أحادي أسود 100% K · علامة مائية Girih ٢.٥٪ · أعمدة متوازية لقانون UU 24/2009 · توقيعات الأعين الأربعة والهيئة الشرعية',
+          btnTriggerPrint: 'اختبار الطباعة A4 (Ctrl+P)',
+          stages: ['مسودة', 'مراجعة_الهيئة', 'توثيق_القبض', 'اعتماد_رباعي', 'مرحّل', 'مستحق', 'مغلق']
+        }
+      };
+
+      const WORKSPACES = [
+        { id: 'WS-01', sym: 'ws-01-core-control', route: '/apps/core-control', tables: 21, badge: 'OPEN', tone: 'credit', bronze: false,
+          en: 'Core Control Center', idName: 'Pusat Kendali Inti', ar: 'مركز التحكم والعمليات',
+          flow: 'OPEN → COB_RUNNING → BALANCING → VERIFIED → ROLLED_OVER' },
+        { id: 'WS-02', sym: 'ws-02-ledger', route: '/apps/ledger', tables: 37, badge: '0 VAR', tone: 'credit', bronze: false,
+          en: 'Accounting & Multi-GAAP GL', idName: 'Akuntansi & Buku Besar Multi-GAAP', ar: 'المحاسبة ودفتر الأستاذ',
+          flow: 'INAU → POSTED → RECONCILED → CLOSED → REVERSED' },
+        { id: 'WS-03', sym: 'ws-03-governance', route: '/apps/governance', tables: 32, badge: '4 INAU', tone: 'pending', bronze: true,
+          en: 'Governance, IAM & COB Ops', idName: 'Tata Kelola, IAM & Tutup Hari', ar: 'الحوكمة والصلاحيات وإغلاق اليوم',
+          flow: 'SUBMITTED → 4EYES_INAU → DPS_REVIEW → APPROVED → EXECUTED' },
+        { id: 'WS-04', sym: 'ws-04-products', route: '/apps/products', tables: 34, badge: '14 ACT', tone: 'info', bronze: false,
+          en: 'Product & Contract Factory', idName: 'Pabrik Produk & Akad Syariah', ar: 'مصنع المنتجات والعقود الشرعية',
+          flow: 'DRAFT → DPS_FATWA → GL_MAPPED → APPROVED → ACTIVE → RETIRED' },
+        { id: 'WS-05', sym: 'ws-05-parties', route: '/apps/parties', tables: 18, badge: 'KYC', tone: 'info', bronze: false,
+          en: 'Parties, CIF & KYC Vault', idName: 'Nasabah, CIF & Brankas KYC', ar: 'العملاء والملف الموحد CIF',
+          flow: 'PROSPECT → KYC_PENDING → EDD_REVIEW → ACTIVE → FROZEN' },
+        { id: 'WS-06', sym: 'ws-06-procurement', route: '/apps/procurement', tables: 6, badge: '3 QABDH', tone: 'credit', bronze: false,
+          en: 'Procurement, Trade & Qabdh', idName: 'Pengadaan, Aset & Qabdh', ar: 'المشتريات والقبض الشرعي',
+          flow: 'REQUISITION → PO_ISSUED → GOODS_RECEIVED → QABDH_VERIFIED → HANDED_OVER' },
+        { id: 'WS-07', sym: 'ws-07-cash-teller', route: '/apps/cash-teller', tables: 9, badge: '2 OPEN', tone: 'credit', bronze: false,
+          en: 'Cash, Khazanah Vault & CIT', idName: 'Khazanah, Teller & CIT', ar: 'الخزينة والصرافين ونقل النقد',
+          flow: 'SHIFT_OPEN → OPERATING → COUNTING → VARIANCE_REVIEW → CLOSED' },
+        { id: 'WS-08', sym: 'ws-08-deposits', route: '/apps/deposits', tables: 15, badge: 'WADIAH', tone: 'credit', bronze: false,
+          en: 'Deposits, Wadiah & Term Funds', idName: 'Simpanan, Wadiah & Deposito', ar: 'الودائع وحسابات الاستثمار',
+          flow: 'PENDING → ACTIVE → HOLD_LOCKED → MATURED → CLOSED' },
+        { id: 'WS-09', sym: 'ws-09-contracts', route: '/apps/contracts', tables: 43, badge: 'MUR/SLM', tone: 'info', bronze: false,
+          en: 'Origination & Islamic Financing', idName: 'Origination & Pembiayaan Syariah', ar: 'طلب التمويل والعقود الإسلامية',
+          flow: 'DRAFT → UNDERWRITING → DPS_CHECK → QABDH_OK → AKAD_SIGNED → ACTIVE → SETTLED' },
+        { id: 'WS-10', sym: 'ws-10-collateral', route: '/apps/collateral', tables: 6, badge: 'RAHN', tone: 'frozen', bronze: false,
+          en: 'Collateral, Rahn & Shortfalls', idName: 'Agunan, Rahn & Eksekusi', ar: 'الضمانات والرهن وتصفية الفائض',
+          flow: 'PLEDGED → APPRAISED → ACTIVE → SHORTFALL_OPEN → LIQUIDATED → SURPLUS_RETURNED' },
+        { id: 'WS-11', sym: 'ws-11-collections', route: '/apps/collections', tables: 7, badge: 'KOL 1-5', tone: 'debit', bronze: false,
+          en: 'Delinquency, ECL & Collections', idName: 'Kolektibilitas, CKPN & Penagihan', ar: 'التعثر والمخصصات والتحصيل',
+          flow: 'OPEN → CONTACTED → PTP_ACTIVE → HARDSHIP_REVIEW → LEGAL_LIQUIDATION → CURED' },
+        { id: 'WS-12', sym: 'ws-12-pools-treasury', route: '/apps/pools-treasury', tables: 9, badge: 'PER/IRR', tone: 'credit', bronze: false,
+          en: 'Investment Pools & Treasury', idName: 'Pool Investasi, Treasury & Sukuk', ar: 'محافظ الاستثمار والخزينة والصكوك',
+          flow: 'POOL_OPEN → ACCRUING → PER_IRR_CALC → PROFIT_DISTRIBUTED → SETTLED' },
+        { id: 'WS-13', sym: 'ws-13-bullion', route: '/apps/bullion', tables: 9, badge: 'GOLD_G', tone: 'bronze', bronze: true,
+          en: 'Bullion & Gold Banking (GOLD_G)', idName: 'Bullion & Bank Emas (GOLD_G)', ar: 'المصرفية الذهبية والسبائك',
+          flow: 'ASSAYED → VAULTED → ALLOCATED → CUSTODY_BILLED → DELIVERED' },
+        { id: 'WS-14', sym: 'ws-14-social-finance', route: '/apps/social-finance', tables: 10, badge: '262100', tone: 'info', bronze: false,
+          en: 'Baitul Maal & Social Finance', idName: 'Baitul Maal & Keuangan Sosial', ar: 'بيت المال والتمويل الاجتماعي',
+          flow: 'COLLECTED → VERIFIED → ALLOCATED_ASNAF → DISBURSED → IMPACT_MEASURED' },
+        { id: 'WS-15', sym: 'ws-15-rules-studio', route: '/apps/rules-studio', tables: 2, badge: 'DAG OK', tone: 'info', bronze: false,
+          en: 'Decision Rules & Policy Studio', idName: 'Studio Aturan Keputusan', ar: 'استوديو قواعد القرار والسياسات',
+          flow: 'DRAFT → DAG_VALIDATED → DPS_FATWA → PUBLISHED → SUPERSEDED → RETIRED' },
+        { id: 'WS-16', sym: 'ws-16-reports-bi', route: '/apps/reports-bi', tables: 20, badge: 'OJK/AAOIFI', tone: 'draft', bronze: false,
+          en: 'BI Analytics & Multi-GAAP Reports', idName: 'BI & Laporan Multi-GAAP', ar: 'التحليلات والتقارير التنظيمية',
+          flow: 'DRAFT_QUERY → SQL_CHECKED → 4EYES_PUBLISHED → EXECUTED → AUDITED' }
+      ];
+
+      const SWATCHES = [
+        { name: 'Canvas Floor', varName: '--bss-canvas', light: '#F6F5F2', dark: '#0E131B', role: 'Limestone / Obsidian', cr: '90% Base' },
+        { name: 'Operational Sheet', varName: '--bss-sheet', light: '#FFFFFF', dark: '#151C27', role: 'Crisp Paper / Vault', cr: '1px Hairline' },
+        { name: 'Table Header', varName: '--bss-sheet-alt', light: '#EFEDE8', dark: '#1C2433', role: 'thead & Completed', cr: '6.94:1' },
+        { name: 'Hairline Divider', varName: '--bss-hairline', light: '#E2DFD7', dark: '#2A3446', role: 'Decorative 1px', cr: 'Subtle' },
+        { name: 'Control Border', varName: '--bss-control', light: '#7C786E', dark: '#6D7C94', role: 'Inputs & Secondary', cr: '4.40 / 4.04:1' },
+        { name: 'Sovereign Primary', varName: '--bss-primary', light: '#102A4C', dark: '#78ACE8', role: 'CTAs & Active Stage', cr: '13.21 / 7.86:1' },
+        { name: 'Burnished Bronze', varName: '--bss-accent', light: '#855F26', dark: '#D8B26E', role: 'RESTRICTED (4 zones)', cr: '5.26 / 8.57:1' },
+        { name: 'Primary Ink', varName: '--bss-ink', light: '#171B21', dark: '#EEF1F5', role: 'Amounts & Headings', cr: '17.28 / 15.10:1' }
+      ];
+
+      const TRIPLETS = [
+        { tone: 'credit', title: 'credit · Credit / Posted', badges: ['POSTED', 'VERIFIED', 'ZERO_VARIANCE'], cr: '6.15:1 L · 7.97:1 D' },
+        { tone: 'debit', title: 'debit · Debit / Risk', badges: ['REJECTED', 'OVERDUE', 'SHORTFALL_OPEN'], cr: '6.50:1 L · 6.22:1 D' },
+        { tone: 'pending', title: 'pending · 4-Eyes Queue', badges: ['INAU_4EYES', 'PENDING_DPS', 'IN_TRANSIT'], cr: '5.89:1 L · 8.21:1 D' },
+        { tone: 'frozen', title: 'frozen · Hold / Block', badges: ['LEGAL_HOLD', 'ON_BLOCK_LEAVE', 'PPATK_FREEZE'], cr: '8.94:1 L · 7.24:1 D' },
+        { tone: 'info', title: 'info · Sharia / OBS', badges: ['QABDH_VERIFIED', 'DPS_REVIEW', '262100'], cr: '7.70:1 L · 7.51:1 D' },
+        { tone: 'draft', title: 'draft · Neutral / Closed', badges: ['DRAFT', 'REVERSED', 'ARCHIVED'], cr: '6.75:1 L · 7.66:1 D' }
+      ];
+
+      const AUDIT_ENTRIES = [
+        { seq: 412, cmd: 'FIN.MURABAHA.POST_GL', actor: 'Checker: BM-MLG-002 (Sarah H.)', dps: false, ts: '2026-12-30 06:14 UTC', bdate: 'BD 2026-12-30',
+          hash: '9f4c8a2e71b30d55e1a0c4829b', tone: 'credit', status: 'POSTED',
+          summary: 'Four-eyes approved Murabaha receivable booking (IDR 1,400,000,000.00) & linked 125.000000 GOLD_G Rahn custody.' },
+        { seq: 411, cmd: 'DPS.OPINI_SYARIAH.SEAL', actor: 'DPS_SC_MEM: KH. Dr. Ahmad Z.', dps: true, ts: '2026-12-29 14:05 UTC', bdate: 'BD 2026-12-29',
+          hash: '7b10d9e442c8f310aa9e5021cd', tone: 'bronze', status: 'DPS SEALED',
+          summary: 'Attested genuine bank Qabdh prior to resale (Fatwa DSN-MUI 04/2000) & Ta\'zir routing lock to 262100 صندوق الأموال الخيرية (Dana Kebajikan).' },
+        { seq: 410, cmd: 'TRADE.QABDH.VERIFY_GRN', actor: 'Procurement: OPS-MLG-009', dps: false, ts: '2026-12-28 07:45 UTC', bdate: 'BD 2026-12-28',
+          hash: '3e8a19c70f214b6d8812ef0a41', tone: 'info', status: 'QABDH_VERIFIED',
+          summary: 'Verified supplier invoice & warehouse goods receipt GRN-MLG-0879 for Diagnostic Scanner.' },
+        { seq: 409, cmd: 'FIN.MURABAHA.STAGE_INAU', actor: 'Maker: RM-MLG-014 (Omar H.)', dps: false, ts: '2026-12-27 09:30 UTC', bdate: 'BD 2026-12-27',
+          hash: '1c6d42f88a093e15bc72019d88', tone: 'pending', status: 'INAU_4EYES',
+          summary: 'Originated Murabaha facility MUR-MLG-2026-00412 under PSAK 402; awaiting 4-Eyes checker sign-off.' }
+      ];
+
+      const COMPLIANCE_NOTES = [
+        { actor: 'DPS_SC_MEM · KH. Dr. Ahmad Z.', ts: '2026-12-29 14:08 UTC', dps: true,
+          body: 'Confirmed zero commingling: Ta\'zir penalty configuration locked to 262100 صندوق الأموال الخيرية (Dana Kebajikan) with insolvency waiver clause active.' },
+        { actor: 'Checker · BM-MLG-002 (Sarah H.)', ts: '2026-12-30 06:16 UTC', dps: false,
+          body: 'Rahn gold bar assay certificate #ANTAM-9999-8812 verified and vaulted in KCS Malang Khazanah (125.000000 GOLD_G).' }
+      ];
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function updateFavicon() {
+        const isDark = state.theme === 'dark';
+        const b = isDark ? '%2378ACE8' : '%23102A4C';
+        const c = isDark ? '%23D8B26E' : '%23855F26';
+        const svg = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='${b}' d='M3 33V9L9 3H33V12H12V33ZM45 15V39L39 45H15V36H36V15Z'/><rect fill='${c}' x='18' y='18' width='12' height='12'/></svg>`;
+        document.getElementById('bss-favicon').setAttribute('href', svg);
+      }
+
+      function renderSwatches() {
+        const grid = document.getElementById('swatch-grid');
+        grid.innerHTML = SWATCHES.map(s => {
+          const hex = state.theme === 'dark' ? s.dark : s.light;
+          const darkChip = ['#102A4C', '#0E131B', '#151C27', '#1C2433', '#171B21', '#2A3446', '#855F26', '#7C786E', '#6D7C94'].includes(hex);
+          const ink = darkChip ? '#F9FAFB' : '#171B21';
+          return `<button class="swatch" data-copy="${hex}" title="Copy ${hex}">
+            <div class="swatch-chip" style="background:${hex};color:${ink}">
+              <span class="bss-code">${hex}</span>
+              <span>${s.cr}</span>
+            </div>
+            <div class="swatch-meta">
+              <div class="swatch-name">${s.name}</div>
+              <div class="swatch-role">${s.role} · <span class="bss-code">${s.varName}</span></div>
+            </div>
+          </button>`;
+        }).join('');
+        grid.querySelectorAll('.swatch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const hex = btn.getAttribute('data-copy');
+            navigator.clipboard?.writeText(hex).catch(() => {});
+            showToast(`Copied ${hex}`);
+          });
+        });
+
+        document.getElementById('triplet-grid').innerHTML = TRIPLETS.map(t => `
+          <div class="triplet-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:12.5px">${t.title}</strong>
+              <span class="bss-code" style="font-size:10px;color:var(--bss-ink-3)">${t.cr}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">
+              ${t.badges.map(b => `<span class="bss-badge" data-tone="${t.tone}">${b}</span>`).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderWorkspaces() {
+        const q = (document.getElementById('ws-filter').value || '').trim().toLowerCase();
+        const list = WORKSPACES.filter(w =>
+          !q || w.id.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) ||
+          w.idName.toLowerCase().includes(q) || w.ar.includes(q) || w.route.includes(q)
+        );
+        const grid = document.getElementById('ws-grid');
+        grid.innerHTML = list.map(w => {
+          const title = state.lang === 'ar' ? w.ar : (state.lang === 'id' ? w.idName : w.en);
+          return `<button class="ws-tile" data-ws="${w.id}" aria-pressed="${state.activeWs === w.id}">
+            <div class="ws-icon-well"><svg aria-hidden="true"><use href="#${w.sym}"/></svg></div>
+            <div style="min-width:0">
+              <div class="ws-top">
+                <span class="bss-code" style="font-size:10.5px;color:var(--bss-ink-3)">${w.id}</span>
+                <span class="bss-badge" data-tone="${w.tone}">${w.badge}</span>
+              </div>
+              <div class="ws-title">${title}</div>
+              <div class="ws-meta">
+                <span class="bss-code" style="font-size:10.5px">${w.route}</span>
+                <span>· <span class="bss-num">${w.tables}</span> tbl</span>
+              </div>
+            </div>
+          </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.ws-tile').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeWs = btn.getAttribute('data-ws');
+            renderWorkspaces();
+          });
+        });
+
+        const cur = WORKSPACES.find(w => w.id === state.activeWs) || WORKSPACES[0];
+        const title = state.lang === 'ar' ? cur.ar : (state.lang === 'id' ? cur.idName : cur.en);
+        const arrow = state.lang === 'ar' ? cur.flow.replace(/→/g, '←') : cur.flow;
+        document.getElementById('ws-preview-bar').innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px">
+            <svg width="24" height="24" aria-hidden="true"><use href="#${cur.sym}"/></svg>
+            <strong>${cur.id} · ${title}</strong>
+            <span class="bss-code">${cur.route}</span>
+            <span class="bss-badge" data-tone="${cur.bronze ? 'bronze' : 'info'}">${cur.bronze ? 'Bronze Permitted' : 'Navy + Semantic'}</span>
+          </div>
+          <div class="bss-code" style="font-size:11.5px;color:var(--bss-ink-2)">${arrow}</div>
+        `;
+      }
+
+      function renderChevrons() {
+        const stages = I18N[state.lang].stages;
+        const track = document.getElementById('chevron-track');
+        track.innerHTML = stages.map((label, idx) => {
+          const st = idx < state.stageIdx ? 'completed' : (idx === state.stageIdx ? 'active' : 'upcoming');
+          return `<li class="odoo-chevron" data-state="${st}" ${st === 'active' ? 'aria-current="step"' : ''}><button type="button" data-stage-idx="${idx}">${label}</button></li>`;
+        }).join('');
+        track.querySelectorAll('button[data-stage-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.stageIdx = Number(btn.getAttribute('data-stage-idx'));
+            renderChevrons();
+          });
+        });
+        const badge = document.getElementById('live-stage-badge');
+        badge.textContent = stages[state.stageIdx];
+        badge.setAttribute('data-tone', state.stageIdx >= 4 ? 'credit' : (state.stageIdx === 3 ? 'pending' : (state.stageIdx === 0 ? 'draft' : 'info')));
+      }
+
+      function renderRail() {
+        const body = document.getElementById('rail-body');
+        if (state.railTab === 'audit') {
+          body.innerHTML = AUDIT_ENTRIES.map(e => `
+            <div class="audit-card ${e.dps ? 'dps-sealed' : ''}">
+              <div class="audit-top">
+                <span class="bss-code" style="font-weight:700;color:var(--bss-primary)">#${e.seq} · ${e.cmd}</span>
+                <span class="bss-badge" data-tone="${e.tone}">${e.status}</span>
+              </div>
+              <div style="color:var(--bss-ink-2);line-height:1.45">${e.summary}</div>
+              <div class="audit-foot">
+                <span>${e.actor}</span>
+                <span class="bss-num">${e.ts} · ${e.bdate}</span>
+              </div>
+              <div class="audit-foot" style="border-top:0;padding-top:0">
+                <span class="micro">SHA-256</span>
+                <button type="button" class="hash-btn" data-copy-hash="${e.hash}">${e.hash.slice(0, 14)}…</button>
+              </div>
+            </div>
+          `).join('');
+          body.querySelectorAll('.hash-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              const h = b.getAttribute('data-copy-hash');
+              navigator.clipboard?.writeText(h).catch(() => {});
+              showToast(`Copied SHA-256 ${h.slice(0, 14)}…`);
+            });
+          });
+        } else {
+          body.innerHTML = COMPLIANCE_NOTES.map(n => `
+            <div class="audit-card ${n.dps ? 'dps-sealed' : ''}">
+              <div class="audit-top">
+                <strong style="color:var(--bss-ink)">${n.actor}</strong>
+                <span class="bss-num" style="font-size:10.5px;color:var(--bss-ink-3)">${n.ts}</span>
+              </div>
+              <div style="color:var(--bss-ink-2);line-height:1.5">${n.body}</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function applyI18n() {
+        const dict = I18N[state.lang];
+        root.setAttribute('lang', state.lang);
+        root.setAttribute('dir', state.lang === 'ar' ? 'rtl' : 'ltr');
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll('[data-lang]').forEach(b => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === state.lang));
+        });
+        renderWorkspaces();
+        renderChevrons();
+      }
+
+      function applyTheme() {
+        root.setAttribute('data-theme', state.theme);
+        document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        updateFavicon();
+        renderSwatches();
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.o_notebook_tab').forEach(t => t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === tabId)));
+        document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.getAttribute('data-panel') !== tabId; });
+        document.querySelectorAll('[data-jump-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-jump-tab') === tabId)));
+      }
+
+      // Wire controls
+      document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.getAttribute('data-lang'); applyI18n(); }));
+      document.getElementById('btn-theme').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; applyTheme(); });
+      document.getElementById('btn-density').addEventListener('click', () => {
+        state.density = state.density === 'standard' ? 'compact' : 'standard';
+        root.setAttribute('data-density', state.density);
+        document.getElementById('density-label').textContent = state.density === 'compact' ? 'Standard Rows' : 'Dense GL';
+      });
+      document.getElementById('btn-grid-overlay').addEventListener('click', e => {
+        const card = document.getElementById('logo-stress-card');
+        const on = card.classList.toggle('show-grid');
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+      });
+      document.getElementById('ws-filter').addEventListener('input', renderWorkspaces);
+      document.querySelectorAll('.o_notebook_tab').forEach(t => t.addEventListener('click', () => switchTab(t.getAttribute('data-tab'))));
+      document.querySelectorAll('[data-jump-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-jump-tab'))));
+      document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        showToast(`View switched: ${b.getAttribute('title')}`);
+      }));
+      document.getElementById('btn-advance-stage').addEventListener('click', () => {
+        const max = I18N[state.lang].stages.length - 1;
+        state.stageIdx = Math.min(max, state.stageIdx + 1);
+        renderChevrons();
+      });
+      document.getElementById('btn-prev-stage').addEventListener('click', () => {
+        state.stageIdx = Math.max(0, state.stageIdx - 1);
+        renderChevrons();
+      });
+      document.getElementById('btn-print-akad').addEventListener('click', () => window.print());
+      document.getElementById('btn-stage-cmd').addEventListener('click', () => showToast('Staged installment command into Four-Eyes INAU queue'));
+      document.getElementById('gl-tbody').addEventListener('click', e => {
+        const tr = e.target.closest('tr');
+        if (!tr) return;
+        document.querySelectorAll('#gl-tbody tr').forEach(r => r.classList.remove('selected'));
+        tr.classList.add('selected');
+      });
+      document.querySelectorAll('[data-rail-tab]').forEach(b => b.addEventListener('click', () => {
+        state.railTab = b.getAttribute('data-rail-tab');
+        document.querySelectorAll('[data-rail-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+        renderRail();
+      }));
+      document.getElementById('note-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('note-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        COMPLIANCE_NOTES.unshift({ actor: 'Maker · RM-MLG-014 (Omar H.)', ts: '2026-12-30 NOW', dps: false, body: txt });
+        inp.value = '';
+        state.railTab = 'notes';
+        document.querySelectorAll('[data-rail-tab]').forEach(x => x.setAttribute('aria-selected', String(x.getAttribute('data-rail-tab') === 'notes')));
+        renderRail();
+        showToast('Compliance note appended to immutable rail');
+      });
+
+      // Keyboard shortcuts (Alt+Shift+D theme, Alt+Shift+L locale)
+      document.addEventListener('keydown', e => {
+        if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          applyTheme();
+        } else if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'l') {
+          e.preventDefault();
+          const order = ['en', 'id', 'ar'];
+          state.lang = order[(order.indexOf(state.lang) + 1) % 3];
+          applyI18n();
+        }
+      });
+
+      // Initial render
+      applyTheme();
+      applyI18n();
+      renderRail();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+/* ==========================================================================
+   BSS · Direction A — Deep Institutional Authority
+   Drop-in token layer for src/app/globals.css (Tailwind v4)
+   --------------------------------------------------------------------------
+   HOW TO ADOPT (Turn-2 integration):
+     1. In src/app/layout.tsx load next/font/google:
+          Source_Sans_3   -> variable: "--font-source-sans"
+          Noto_Sans_Arabic-> variable: "--font-noto-arabic"
+          Source_Code_Pro -> variable: "--font-source-code"
+     2. Paste this file below `@import "tailwindcss";` (or @import it).
+     3. Legacy --mizan-* variables are re-pointed at Direction A at the bottom,
+        so existing odoo-kit components re-skin before their hex literals are
+        refactored to tokens.
+   Theme switch: <html data-theme="dark">   ·   Language: <html lang="ar" dir="rtl">
+   ========================================================================== */
+
+/* ---------- 1. Tailwind v4 theme bridge ---------- */
+@theme inline {
+  --font-sans: var(--font-source-sans, "Source Sans 3"), "Segoe UI", system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic, "Noto Sans Arabic"), "Segoe UI", Tahoma, sans-serif;
+  --font-mono: var(--font-source-code, "Source Code Pro"), Consolas, ui-monospace, monospace;
+  --font-display: var(--font-sans);
+
+  --color-canvas: var(--bss-canvas);
+  --color-sheet: var(--bss-sheet);
+  --color-sheet-alt: var(--bss-sheet-alt);
+  --color-sunken: var(--bss-sunken);
+  --color-hairline: var(--bss-hairline);
+  --color-control: var(--bss-control);
+  --color-primary: var(--bss-primary);
+  --color-primary-hover: var(--bss-primary-hover);
+  --color-on-primary: var(--bss-on-primary);
+  --color-accent: var(--bss-accent);
+  --color-ink: var(--bss-ink);
+  --color-ink-2: var(--bss-ink-2);
+  --color-ink-3: var(--bss-ink-3);
+  --color-credit: var(--bss-credit-fg);
+  --color-credit-bg: var(--bss-credit-bg);
+  --color-debit: var(--bss-debit-fg);
+  --color-debit-bg: var(--bss-debit-bg);
+  --color-pending: var(--bss-pending-fg);
+  --color-pending-bg: var(--bss-pending-bg);
+  --color-frozen: var(--bss-frozen-fg);
+  --color-frozen-bg: var(--bss-frozen-bg);
+  --color-info: var(--bss-info-fg);
+  --color-info-bg: var(--bss-info-bg);
+  --color-draft: var(--bss-draft-fg);
+  --color-draft-bg: var(--bss-draft-bg);
+
+  --radius-chip: 3px;
+  --radius-control: 4px;
+  --radius-sheet: 6px;
+}
+
+/* ---------- 2. Light (canonical) ---------- */
+:root {
+  color-scheme: light;
+
+  --bss-canvas: #f6f5f2;
+  --bss-sheet: #ffffff;
+  --bss-sheet-alt: #efede8;
+  --bss-sunken: #f6f5f2;
+  --bss-hover: #f7f5f0;
+  --bss-selected: #e9eef5;
+  --bss-hairline: #e2dfd7;
+  --bss-control: #7c786e;
+
+  --bss-primary: #102a4c;
+  --bss-primary-hover: #0b1f3a;
+  --bss-primary-active: #081629;
+  --bss-on-primary: #f9fafb;
+  --bss-focus: #1e4e8c;
+  --bss-accent: #855f26;               /* RESTRICTED — see Bronze Restraint Law */
+  --bss-accent-soft: #f5efe4;          /* DPS seal / GOLD_G subtle surface */
+
+  --bss-ink: #171b21;
+  --bss-ink-2: #4b5058;
+  --bss-ink-3: #63686f;
+
+  --bss-topbar: #102a4c;
+  --bss-on-topbar: #ffffff;
+  --bss-topbar-rule: #d8b26e;          /* 7.21:1 AAA on #102A4C Navy topbar (avoids #855F26-on-Navy 2.51:1 Moat Law fail) */
+
+  --bss-credit-fg: #0d6843;  --bss-credit-bg: #eaf6f0;  --bss-credit-bd: #a6d8bf;
+  --bss-debit-fg: #a91e2c;   --bss-debit-bg: #fdf0f1;   --bss-debit-bd: #e9b5ba;
+  --bss-pending-fg: #8a5200; --bss-pending-bg: #fdf5e6; --bss-pending-bd: #e8ca8c;
+  --bss-frozen-fg: #4c3575;  --bss-frozen-bg: #f3effa;  --bss-frozen-bd: #c9bbe6;
+  --bss-info-fg: #154d8a;    --bss-info-bg: #edf4fc;    --bss-info-bd: #b5d0ee;
+  --bss-draft-fg: #4b5058;   --bss-draft-bg: #eceae4;   --bss-draft-bd: #cfcbc1;
+
+  /* Icon sprite ink roles (modules-sprite.svg) */
+  --bss-ico-primary: #102a4c;
+  --bss-ico-info: #154d8a;
+  --bss-ico-credit: #0d6843;
+  --bss-ico-debit: #a91e2c;
+  --bss-ico-frozen: #4c3575;
+  --bss-ico-bronze: #855f26;
+  --bss-logo-bracket: #102a4c;
+  --bss-logo-core: #855f26;
+
+  /* Elevation — stone-and-paper first, shadow second */
+  --bss-shadow-sheet: 0 1px 2px rgb(23 27 33 / 0.04);
+  --bss-shadow-raised: 0 4px 12px rgb(23 27 33 / 0.08);
+  --bss-shadow-overlay: 0 16px 40px rgb(23 27 33 / 0.16);
+
+  /* Motion */
+  --bss-ease: cubic-bezier(0.2, 0, 0, 1);
+  --bss-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --bss-t-instant: 80ms;
+  --bss-t-quick: 140ms;
+  --bss-t-settle: 220ms;
+
+  /* Structure (Odoo-institutional heritage) */
+  --odoo-navbar-h: 46px;
+  --odoo-topbar-rule: 2px;
+  --odoo-control-panel-h: 61px;
+  --odoo-statusbar-h: 41px;
+  --odoo-chevron-h: 27px;
+  --odoo-chevron-tip: 9px;
+  --odoo-smart-btn-h: 33px;
+  --odoo-notebook-tab-h: 39px;
+  --odoo-row-h: 36px;
+  --odoo-footer-h: 37.5px;
+  --odoo-rail-max: 530px;
+
+  --bss-girih-canvas-opacity: 0.018;
+  --bss-watermark-opacity: 0.025;
+}
+
+/* ---------- 3. Dark ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bss-canvas: #0e131b;
+  --bss-sheet: #151c27;
+  --bss-sheet-alt: #1c2433;
+  --bss-sunken: #11171f;
+  --bss-hover: #202a3b;
+  --bss-selected: #1b2a40;
+  --bss-hairline: #2a3446;
+  --bss-control: #6d7c94;              /* 4.04:1 — replaces blueprint #4a5870 (2.38:1, fails 1.4.11) */
+
+  --bss-primary: #78ace8;
+  --bss-primary-hover: #94bef0;
+  --bss-primary-active: #a9cbf2;
+  --bss-on-primary: #0c1522;
+  --bss-focus: #8ec0f5;
+  --bss-accent: #d8b26e;
+  --bss-accent-soft: #2a2419;
+
+  --bss-ink: #eef1f5;
+  --bss-ink-2: #b5bfce;
+  --bss-ink-3: #8c98ab;
+
+  --bss-topbar: #0a0f16;
+  --bss-on-topbar: #eef1f5;
+  --bss-topbar-rule: #d8b26e;
+
+  --bss-credit-fg: #5cd19e;  --bss-credit-bg: #102b21;  --bss-credit-bd: #1f5943;
+  --bss-debit-fg: #f07b85;   --bss-debit-bg: #32161b;   --bss-debit-bd: #692b34;
+  --bss-pending-fg: #e8b55d; --bss-pending-bg: #2e2311; --bss-pending-bd: #634a22;
+  --bss-frozen-fg: #b99ef0;  --bss-frozen-bg: #221b33;  --bss-frozen-bd: #4a3a70;
+  --bss-info-fg: #7eb8f5;    --bss-info-bg: #12243a;    --bss-info-bd: #254a75;
+  --bss-draft-fg: #b5bfce;   --bss-draft-bg: #222b3b;   --bss-draft-bd: #3a475e;
+
+  --bss-ico-primary: #78ace8;
+  --bss-ico-info: #7eb8f5;
+  --bss-ico-credit: #5cd19e;
+  --bss-ico-debit: #f07b85;
+  --bss-ico-frozen: #b99ef0;
+  --bss-ico-bronze: #d8b26e;
+  --bss-logo-bracket: #78ace8;
+  --bss-logo-core: #d8b26e;
+
+  --bss-girih-canvas-opacity: 0.022;
+  --bss-shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.2);
+  --bss-shadow-raised: 0 6px 16px rgb(0 0 0 / 0.35);
+  --bss-shadow-overlay: 0 20px 48px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- 4. Base & typography ---------- */
+@layer base {
+  html, body {
+    background: var(--bss-canvas);
+    color: var(--bss-ink);
+  }
+  /* Girih-on-Stone, Pure-Paper-on-Sheet: ambient etched stone canvas (0.018 light / 0.022 dark).
+     Solid sheets, tables, KPI cards, and inputs stay 100% crisp and unpatterned. */
+  body {
+    position: relative;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("/brand/girih-watermark.svg");
+    background-repeat: repeat;
+    background-position: center;
+    background-size: 96px 96px;
+    opacity: 0.72; /* 0.025 baked tile * 0.72 = 0.018 effective light etched lattice */
+  }
+  [data-theme="dark"] body::before {
+    filter: invert(1) brightness(1.8);
+    opacity: 0.88; /* ~0.022 effective pale etched lattice on Obsidian #0E131B */
+  }
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* Arabic optical calibration: 105% scale (15.75px), zero tracking, no faux bold, taller leading */
+  :lang(ar) body, [dir="rtl"] body, body:lang(ar) {
+    font-family: var(--font-arabic), var(--font-sans);
+    font-size: 15.75px;
+    line-height: 1.7;
+    letter-spacing: 0 !important;
+    font-synthesis: none;
+  }
+  [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4 {
+    letter-spacing: 0;
+    line-height: 1.38;
+  }
+  [dir="rtl"] table { line-height: 1.62; }
+
+  /* Numerals that must align: amounts, KPIs, schedules, counts */
+  .bss-num, .mizan-tabular, td[data-numeric], .o_stat_value {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  /* Identifiers: GL code, CIF, IBAN, NIK, SHA-256 — metric twin (0.486 x-height), slashed zero, always LTR */
+  .bss-code {
+    font-family: var(--font-mono);
+    font-size: 0.94em;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums lining-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+  /* Mixed-script bidi isolation for Arabic terms inside LTR legal/UI sentences and vice versa */
+  .bss-bdi {
+    unicode-bidi: isolate;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--bss-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  ::selection { background: color-mix(in srgb, var(--bss-primary) 18%, transparent); }
+}
+
+/* ---------- 5. Odoo-institutional components ---------- */
+@layer components {
+  /* Topbar: navy band + 2px bronze institutional rule (the only chrome bronze) */
+  .o_main_navbar {
+    height: var(--odoo-navbar-h);
+    background: var(--bss-topbar);
+    color: var(--bss-on-topbar);
+    box-shadow: inset 0 calc(-1 * var(--odoo-topbar-rule)) 0 var(--bss-topbar-rule);
+  }
+
+  .o_control_panel {
+    min-height: var(--odoo-control-panel-h);
+    background: var(--bss-sheet);
+    border-bottom: 1px solid var(--bss-hairline);
+  }
+  .o_breadcrumb { font-size: 20px; font-weight: 600; color: var(--bss-ink); }
+  .o_breadcrumb a { color: var(--bss-primary); font-weight: 400; text-decoration: none; }
+  .o_breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Smart stat buttons (oe_button_box) */
+  .oe_stat_button {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: var(--odoo-smart-btn-h); padding: 0 12px;
+    background: var(--bss-sheet); color: var(--bss-ink-2);
+    border: 1px solid var(--bss-hairline); border-radius: var(--radius-control, 4px);
+    font-size: 12px; line-height: 1.1;
+    transition: background-color var(--bss-t-quick) var(--bss-ease), border-color var(--bss-t-quick) var(--bss-ease);
+  }
+  .oe_stat_button:hover { background: var(--bss-hover); border-color: var(--bss-control); }
+  .oe_stat_button .o_stat_value { color: var(--bss-primary); font-weight: 700; font-size: 14px; }
+
+  .o_form_sheet {
+    background: var(--bss-sheet);
+    border: 1px solid var(--bss-hairline);
+    border-radius: 6px;
+    box-shadow: var(--bss-shadow-sheet);
+    padding: 24px;
+  }
+  .o_form_split {
+    display: grid;
+    /* rail = 37% capped at 530px; sheet absorbs the remainder (>= 63%) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(37%, var(--odoo-rail-max)));
+    gap: 16px;
+    align-items: start;
+  }
+  .o_audit_rail { position: sticky; top: calc(var(--odoo-navbar-h) + var(--odoo-control-panel-h) + var(--odoo-statusbar-h) + 8px); max-width: var(--odoo-rail-max); }
+  @media (max-width: 1100px) {
+    .o_form_split { grid-template-columns: minmax(0, 1fr); }
+    .o_audit_rail { position: static; max-width: none; }
+  }
+
+  .o_notebook_tab {
+    height: var(--odoo-notebook-tab-h);
+    border-bottom: 2px solid transparent;
+    color: var(--bss-ink-2);
+    transition: color var(--bss-t-quick) var(--bss-ease), border-color var(--bss-t-quick) var(--bss-ease);
+  }
+  .o_notebook_tab[aria-selected="true"] { color: var(--bss-primary); border-bottom-color: var(--bss-primary); font-weight: 600; }
+
+  /* Status bar shell */
+  .o_form_statusbar {
+    min-height: var(--odoo-statusbar-h);
+    background: var(--bss-canvas);
+    border-bottom: 1px solid var(--bss-hairline);
+  }
+
+  /* Semantic badges (6 triplets, meaning only) */
+  .bss-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.02em; border-radius: 3px; border: 1px solid; white-space: nowrap; }
+  [dir="rtl"] .bss-badge { letter-spacing: 0; }
+  .bss-badge[data-tone="credit"]  { color: var(--bss-credit-fg);  background: var(--bss-credit-bg);  border-color: var(--bss-credit-bd); }
+  .bss-badge[data-tone="debit"]   { color: var(--bss-debit-fg);   background: var(--bss-debit-bg);   border-color: var(--bss-debit-bd); }
+  .bss-badge[data-tone="pending"] { color: var(--bss-pending-fg); background: var(--bss-pending-bg); border-color: var(--bss-pending-bd); }
+  .bss-badge[data-tone="frozen"]  { color: var(--bss-frozen-fg);  background: var(--bss-frozen-bg);  border-color: var(--bss-frozen-bd); }
+  .bss-badge[data-tone="info"]    { color: var(--bss-info-fg);    background: var(--bss-info-bg);    border-color: var(--bss-info-bd); }
+  .bss-badge[data-tone="draft"]   { color: var(--bss-draft-fg);   background: var(--bss-draft-bg);   border-color: var(--bss-draft-bd); }
+
+  /* Gold custody / DPS seal: the only content-level bronze */
+  .bss-bronze-mark { color: var(--bss-accent); border-inline-start: 3px solid var(--bss-accent); padding-inline-start: 8px; }
+
+  /* Etched Girih stone framing surface for App Launcher Home, Auth split-panel & Statusbar margin */
+  .bss-girih-stone {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--bss-canvas);
+  }
+  .bss-girih-stone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/brand/girih-watermark.svg");
+    background-repeat: repeat;
+    background-position: center;
+    background-size: 96px 96px;
+    opacity: 0.72;
+  }
+  [data-theme="dark"] .bss-girih-stone::before {
+    filter: invert(1) brightness(1.8);
+    opacity: 0.88;
+  }
+
+  /* Empty state with Girih watermark (never behind data) */
+  .bss-empty {
+    position: relative; isolation: isolate; text-align: center; padding: 48px 24px; color: var(--bss-ink-2);
+  }
+  .bss-empty::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-color: var(--bss-ink);
+    -webkit-mask: url("/brand/girih-watermark.svg") repeat center / 96px 96px;
+            mask: url("/brand/girih-watermark.svg") repeat center / 96px 96px;
+    opacity: 1; /* the tile already carries 2.5% ink alpha; mask keeps it theme-aware */
+  }
+}
+
+/* ---------- 6. Interlocking chevrons — LTR >>> | RTL <<< ---------- */
+.odoo-chevron {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--odoo-chevron-h);
+  margin-inline-start: -5px;          /* interlock: tip of n slides into notch of n+1 */
+  padding-block: 0;
+  padding-inline: 18px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--bss-sunken);
+  color: var(--bss-ink-3);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
+  transition: background-color var(--bss-t-settle) var(--bss-ease), color var(--bss-t-settle) var(--bss-ease);
+}
+.odoo-chevron:first-child {
+  margin-inline-start: 0;
+  padding-inline-start: 12px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+  border-start-start-radius: 4px; border-end-start-radius: 4px;
+}
+.odoo-chevron:last-child {
+  padding-inline-end: 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
+  border-start-end-radius: 4px; border-end-end-radius: 4px;
+}
+.odoo-chevron:only-child { padding-inline: 12px; clip-path: none; border-radius: 4px; }
+
+.odoo-chevron[data-state="completed"] { background: var(--bss-sheet-alt); color: var(--bss-ink-2); }
+.odoo-chevron[data-state="active"]    { background: var(--bss-primary); color: var(--bss-on-primary); font-weight: 700; }
+.odoo-chevron[data-state="upcoming"]  { background: var(--bss-sunken); color: var(--bss-ink-3); box-shadow: inset 0 0 0 1px var(--bss-hairline); }
+.odoo-chevron[data-state="danger"]    { background: var(--bss-debit-bg); color: var(--bss-debit-fg); }
+.odoo-chevron > button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  cursor: pointer;
+}
+.odoo-chevron > button:focus-visible { outline: 2px solid var(--bss-focus); outline-offset: -2px; }
+button.odoo-chevron { border: 0; cursor: pointer; font-family: inherit; }
+.odoo-chevron:has(> button):hover:not([data-state="active"]),
+button.odoo-chevron:hover:not([data-state="active"]) { background: var(--bss-hover); color: var(--bss-ink); }
+
+/* RTL: mirror the polygon vertices so flow reads right-to-left (<<<) */
+[dir="rtl"] .odoo-chevron {
+  letter-spacing: 0;
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 9px 100%, 0 50%);
+}
+[dir="rtl"] .odoo-chevron:first-child {
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%);
+}
+[dir="rtl"] .odoo-chevron:last-child {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+}
+[dir="rtl"] .odoo-chevron:only-child { clip-path: none; }
+
+/* ---------- 7. Brand lockup — RTL Non-Mirroring Law ---------- */
+.bss-lockup { display: inline-flex; align-items: center; gap: 0.25em; /* 1x = 0.25H */ }
+.bss-lockup .bss-mark { flex: none; transform: none !important; }  /* NEVER scaleX(-1) */
+/* In RTL the flex row naturally places the mark at inline-start (right side). Order stays [Mark | Wordmark] logically,
+   visually [Wordmark | Mark] — achieved by direction, not by transforming the glyph. */
+
+/* ---------- 8. Motion safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* ---------- 9. A4 Akad print ---------- */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Source Sans 3", sans-serif; color: #4b5058; }
+}
+@media print {
+  :root, [data-theme="dark"] {
+    --bss-canvas: #ffffff; --bss-sheet: #ffffff; --bss-ink: #000000; --bss-ink-2: #333333;
+    --bss-hairline: #bdbab2; --bss-logo-bracket: #000000; --bss-logo-core: #000000;
+    color-scheme: light;
+  }
+  html, body { background: #fff !important; font-size: 10.5pt; }
+  body::before, .bss-girih-stone::before { display: none !important; }
+  .o_main_navbar, .o_control_panel, .o_form_statusbar, .o_audit_rail, .no-print, nav, button { display: none !important; }
+  .o_form_split { display: block; }
+  .o_form_sheet { border: 0; box-shadow: none; padding: 0; }
+  .bss-akad {
+    position: relative;
+    background-image: url("/brand/girih-watermark.svg");
+    background-size: 96px 96px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .bss-akad h1 { font-size: 15pt; text-align: center; letter-spacing: 0.04em; }
+  .bss-akad .bss-sig-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin-top: 14mm; break-inside: avoid; }
+  .bss-akad .bss-sig { border-top: 0.6pt solid #000; padding-top: 2mm; font-size: 8.5pt; }
+  .bss-akad .bss-hash { font-family: "Source Code Pro", monospace; font-size: 7.5pt; color: #333; word-break: break-all; }
+  table { break-inside: auto; } tr { break-inside: avoid; } thead { display: table-header-group; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* ---------- 10. Legacy alias bridge (remove after odoo-kit refactor) ---------- */
+:root, [data-theme="dark"] {
+  --mizan-bg-canvas: var(--bss-canvas);
+  --mizan-surface: var(--bss-sheet);
+  --mizan-surface-alt: var(--bss-sheet-alt);
+  --mizan-surface-hover: var(--bss-hover);
+  --mizan-border: var(--bss-hairline);
+  --mizan-input-border: var(--bss-control);
+  --mizan-ink-primary: var(--bss-ink);
+  --mizan-ink-heading: var(--bss-ink);
+  --mizan-ink-muted: var(--bss-ink-2);
+  --mizan-ink-subtle: var(--bss-ink-3);
+  --mizan-emerald: var(--bss-primary);          /* emerald retired -> navy */
+  --mizan-emerald-hover: var(--bss-primary-hover);
+  --mizan-emerald-soft: var(--bss-info-bg);
+  --mizan-brass-ink: var(--bss-pending-fg);
+  --mizan-brass-accent: var(--bss-accent);
+  --mizan-brass-bg: var(--bss-pending-bg);
+  --mizan-badge-info-ink: var(--bss-info-fg);       --mizan-badge-info-bg: var(--bss-info-bg);
+  --mizan-badge-warning-ink: var(--bss-pending-fg); --mizan-badge-warning-bg: var(--bss-pending-bg);
+  --mizan-badge-success-ink: var(--bss-credit-fg);  --mizan-badge-success-bg: var(--bss-credit-bg);
+  --mizan-badge-neutral-ink: var(--bss-draft-fg);   --mizan-badge-neutral-bg: var(--bss-draft-bg);
+  --mizan-badge-danger-ink: var(--bss-debit-fg);    --mizan-badge-danger-bg: var(--bss-debit-bg);
+  --mizan-badge-reversal-ink: var(--bss-draft-fg);  --mizan-badge-reversal-bg: var(--bss-draft-bg);
+}

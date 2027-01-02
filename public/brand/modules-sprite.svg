@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+  <!--
+    Bank Syariah Simulator : 16-Workspace Module Sprite (Direction A, harmonized)
+    Grammar: 48x48 even-integer grid · 2-3 flat primitives · 6-8u stems · 45-degree chamfers · >=4u moats.
+    Ink roles bind to CSS custom properties so one sprite serves Light, Dark, and Mono print:
+      bss-ico-primary (Navy body)       default #102A4C
+      bss-ico-info    (structural blue) default #154D8A
+      bss-ico-credit  (semantic green)  default #0D6843
+      bss-ico-debit   (semantic red)    default #A91E2C
+      bss-ico-frozen  (semantic violet) default #4C3575
+      bss-ico-bronze  (RESTRICTED)      default #855F26 -> strictly WS-03 (DPS seal) and WS-13 (GOLD_G)
+    Usage: <svg class="bss-ico"><use href="/brand/modules-sprite.svg#ws-02-ledger"/></svg>
+  -->
+  <defs>
+    <!-- WS-01 Core Control Center: business-date clock inside chamfered console -->
+    <symbol id="ws-01-core-control" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M12 6H36L42 12V36L36 42H12L6 36V12ZM14 12L12 14V34L14 36H34L36 34V14L34 12Z"/>
+      <path fill="var(--bss-ico-info, #154D8A)" d="M22 16H26V22H32V26H22Z"/>
+    </symbol>
+
+    <!-- WS-02 Accounting & Multi-GAAP GL: T-account debit page | credit page -->
+    <symbol id="ws-02-ledger" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M6 8H22V40H6ZM12 14V34H16V14Z"/>
+      <path fill="var(--bss-ico-credit, #0D6843)" fill-rule="evenodd" d="M26 8H42V40H26ZM32 14V34H36V14Z"/>
+    </symbol>
+
+    <!-- WS-03 Governance, IAM & COB: chamfered shield + isolated DPS seal core (bronze, 6u moat) -->
+    <symbol id="ws-03-governance" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M8 12L24 4L40 12V28L24 44L8 28ZM14 16V26L24 36L34 26V16L24 10Z"/>
+      <rect fill="var(--bss-ico-bronze, #855F26)" x="20" y="18" width="8" height="8"/>
+    </symbol>
+
+    <!-- WS-04 Product & Contract Factory: template layers + GL-mapped tile -->
+    <symbol id="ws-04-products" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-info, #154D8A)" d="M8 8H40V14H8ZM8 20H40V26H8Z"/>
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M8 32H28V40H8Z"/>
+      <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="32" width="8" height="8"/>
+    </symbol>
+
+    <!-- WS-05 Parties, CIF & KYC Vault: chamfered bust -->
+    <symbol id="ws-05-parties" viewBox="0 0 48 48">
+      <rect fill="var(--bss-ico-info, #154D8A)" x="18" y="6" width="12" height="14"/>
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M8 42V32L14 26H34L40 32V42Z"/>
+    </symbol>
+
+    <!-- WS-06 Procurement, Trade & Qabdh: warehouse + possessed asset crate -->
+    <symbol id="ws-06-procurement" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M6 18L24 6L42 18V40H34V22H14V40H6Z"/>
+      <rect fill="var(--bss-ico-credit, #0D6843)" x="18" y="28" width="12" height="12"/>
+    </symbol>
+
+    <!-- WS-07 Cash, Khazanah Vault & CIT: banknote with denomination band -->
+    <symbol id="ws-07-cash-teller" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M4 10H44V38H4ZM10 16V32H38V16Z"/>
+      <rect fill="var(--bss-ico-credit, #0D6843)" x="18" y="22" width="12" height="4"/>
+    </symbol>
+
+    <!-- WS-08 Deposits, Wadiah & Term Funds: inflow into safekeeping tray -->
+    <symbol id="ws-08-deposits" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-credit, #0D6843)" d="M20 6H28V16H34L24 26L14 16H20Z"/>
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M6 28H12V36H36V28H42V42H6Z"/>
+    </symbol>
+
+    <!-- WS-09 Origination & Islamic Financing: Murabaha beam — cost pan | margin pan -->
+    <symbol id="ws-09-contracts" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M6 10H42V16H28V40H20V16H6Z"/>
+      <rect fill="var(--bss-ico-info, #154D8A)" x="6" y="22" width="10" height="14"/>
+      <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="22" width="10" height="14"/>
+    </symbol>
+
+    <!-- WS-10 Collateral, Rahn & Shortfalls: frozen shackle over keyed body -->
+    <symbol id="ws-10-collateral" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-frozen, #4C3575)" d="M14 20V12L20 6H28L34 12V20H28V14L26 12H22L20 14V20Z"/>
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M8 24H40V44H8ZM22 30V38H26V30Z"/>
+    </symbol>
+
+    <!-- WS-11 Delinquency, ECL & Collections: warning delta + exposure bar -->
+    <symbol id="ws-11-collections" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-debit, #A91E2C)" fill-rule="evenodd" d="M24 4L46 42H2ZM24 16L12 36H36Z"/>
+      <rect fill="var(--bss-ico-primary, #102A4C)" x="22" y="26" width="4" height="6"/>
+    </symbol>
+
+    <!-- WS-12 Investment Pools & Treasury: octagonal pool ring + distributed profit core -->
+    <symbol id="ws-12-pools-treasury" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" fill-rule="evenodd" d="M24 4L38 10L44 24L38 38L24 44L10 38L4 24L10 10ZM24 12L14 16L12 24L14 32L24 36L34 32L36 24L34 16Z"/>
+      <path fill="var(--bss-ico-credit, #0D6843)" d="M24 18L30 24L24 30L18 24Z"/>
+    </symbol>
+
+    <!-- WS-13 Bullion & Gold Banking (GOLD_G): bronze ingot on navy vault shelf (8u moat) -->
+    <symbol id="ws-13-bullion" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-bronze, #855F26)" d="M14 10H34L40 26H8Z"/>
+      <rect fill="var(--bss-ico-primary, #102A4C)" x="4" y="34" width="40" height="6"/>
+    </symbol>
+
+    <!-- WS-14 Baitul Maal & Social Finance: protective roof over three asnaf -->
+    <symbol id="ws-14-social-finance" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M4 22L24 6L44 22V30L24 14L4 30Z"/>
+      <path fill="var(--bss-ico-credit, #0D6843)" d="M10 32H18V42H10ZM20 32H28V42H20ZM30 32H38V42H30Z"/>
+    </symbol>
+
+    <!-- WS-15 Decision Rules & Policy Studio: validated decision DAG -->
+    <symbol id="ws-15-rules-studio" viewBox="0 0 48 48">
+      <path fill="var(--bss-ico-primary, #102A4C)" d="M20 4H28V12H20ZM6 36H14V44H6ZM34 36H42V44H34Z"/>
+      <path fill="var(--bss-ico-info, #154D8A)" d="M22 16H26V22H40V32H36V26H12V32H8V22H22Z"/>
+    </symbol>
+
+    <!-- WS-16 BI Analytics & Multi-GAAP Reports: ascending governed bars -->
+    <symbol id="ws-16-reports-bi" viewBox="0 0 48 48">
+      <rect fill="var(--bss-ico-primary, #102A4C)" x="8" y="26" width="8" height="14"/>
+      <rect fill="var(--bss-ico-info, #154D8A)" x="20" y="16" width="8" height="24"/>
+      <rect fill="var(--bss-ico-credit, #0D6843)" x="32" y="8" width="8" height="32"/>
+    </symbol>
+
+    <!-- Brand master (for in-app BssLogo via <use>) -->
+    <symbol id="brand-mizan-vault" viewBox="0 0 48 48">
+      <path fill="var(--bss-logo-bracket, #102A4C)" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+      <rect fill="var(--bss-logo-core, #855F26)" x="18" y="18" width="12" height="12"/>
+    </symbol>
+  </defs>
+</svg>

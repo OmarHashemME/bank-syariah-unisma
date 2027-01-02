@@ -1,0 +1,208 @@
+{
+  "$description": "Bank Syariah Simulator (BSS) — Direction A: Deep Institutional Authority · System 3 typography · Concept A Mizan Vault. W3C Design Tokens Community Group format ($value / $type). Light values are canonical; dark values live under color.dark.",
+  "meta": {
+    "name": { "$type": "string", "$value": "BSS Direction A" },
+    "version": { "$type": "string", "$value": "1.0.0" },
+    "grid": { "$type": "dimension", "$value": "48px", "$description": "Master icon/logo grid. 1u = 1/48 of mark height." },
+    "moatMin": { "$type": "number", "$value": 4, "$description": "Minimum Navy-to-Bronze negative-space moat in grid units (WCAG 1.4.11)." },
+    "moatLogo": { "$type": "number", "$value": 6, "$description": "Mizan Vault bracket-to-core moat in grid units." }
+  },
+  "color": {
+    "light": {
+      "canvas": { "$type": "color", "$value": "#F6F5F2", "$description": "Warm Limestone floor" },
+      "sheet": { "$type": "color", "$value": "#FFFFFF", "$description": "Crisp paper sheet" },
+      "sheetAlt": { "$type": "color", "$value": "#EFEDE8", "$description": "Table header, completed chevron" },
+      "sheetSunken": { "$type": "color", "$value": "#F6F5F2", "$description": "Future chevron, read-only field well" },
+      "hover": { "$type": "color", "$value": "#F7F5F0", "$description": "Interactive ledger row hover wash (predefined; avoids OKLCH low-chroma mix hue drift)" },
+      "selected": { "$type": "color", "$value": "#E9EEF5", "$description": "Selected row (navy-tinted)" },
+      "hairline": { "$type": "color", "$value": "#E2DFD7" },
+      "control": { "$type": "color", "$value": "#7C786E", "$description": "4.40:1 on sheet · 4.04:1 on canvas (WCAG 1.4.11)" },
+      "primary": { "$type": "color", "$value": "#102A4C", "$description": "Sovereign Marine Navy · 13.21:1 on canvas · 14.41:1 on sheet" },
+      "primaryHover": { "$type": "color", "$value": "#0B1F3A" },
+      "primaryActive": { "$type": "color", "$value": "#081629" },
+      "onPrimary": { "$type": "color", "$value": "#F9FAFB" },
+      "focusRing": { "$type": "color", "$value": "#1E4E8C", "$description": "8.32:1 on sheet · 2px :focus-visible outline" },
+      "accent": { "$type": "color", "$value": "#855F26", "$description": "Burnished Bronze · RESTRICTED: topbar 2px rule, DPS seals, GOLD_G, logo core" },
+      "accentSoft": { "$type": "color", "$value": "#F5EFE4", "$description": "Warm sand tint strictly for DPS seal / GOLD_G containers (5.01:1 with #855F26)" },
+      "ink": { "$type": "color", "$value": "#171B21" },
+      "inkSecondary": { "$type": "color", "$value": "#4B5058" },
+      "inkMuted": { "$type": "color", "$value": "#63686F" },
+      "topbar": { "$type": "color", "$value": "#102A4C" },
+      "onTopbar": { "$type": "color", "$value": "#FFFFFF" },
+      "topbarRule": { "$type": "color", "$value": "#D8B26E", "$description": "Reverse-polarity satin bronze on #102A4C Navy topbar (7.21:1 AAA; avoids #855F26-on-Navy 2.51:1 Moat Law violation)" }
+    },
+    "dark": {
+      "canvas": { "$type": "color", "$value": "#0E131B", "$description": "Obsidian-Marine floor" },
+      "sheet": { "$type": "color", "$value": "#151C27" },
+      "sheetAlt": { "$type": "color", "$value": "#1C2433" },
+      "sheetSunken": { "$type": "color", "$value": "#11171F" },
+      "hover": { "$type": "color", "$value": "#202A3B" },
+      "selected": { "$type": "color", "$value": "#1B2A40" },
+      "hairline": { "$type": "color", "$value": "#2A3446" },
+      "control": { "$type": "color", "$value": "#6D7C94", "$description": "4.04:1 on sheet. Supersedes blueprint #4A5870 (2.38:1 fails WCAG 1.4.11)." },
+      "primary": { "$type": "color", "$value": "#78ACE8", "$description": "7.86:1 on canvas · 7.22:1 on sheet" },
+      "primaryHover": { "$type": "color", "$value": "#94BEF0" },
+      "primaryActive": { "$type": "color", "$value": "#A9CBF2" },
+      "onPrimary": { "$type": "color", "$value": "#0C1522", "$description": "7.74:1 AAA on #78ACE8" },
+      "focusRing": { "$type": "color", "$value": "#8EC0F5", "$description": "8.97:1 on sheet" },
+      "accent": { "$type": "color", "$value": "#D8B26E", "$description": "8.57:1 on sheet · 7.21:1 on Navy · same restriction as light" },
+      "accentSoft": { "$type": "color", "$value": "#2A2419", "$description": "7.70:1 with #D8B26E · strictly DPS seal / GOLD_G containers" },
+      "ink": { "$type": "color", "$value": "#EEF1F5" },
+      "inkSecondary": { "$type": "color", "$value": "#B5BFCE" },
+      "inkMuted": { "$type": "color", "$value": "#8C98AB" },
+      "topbar": { "$type": "color", "$value": "#0A0F16" },
+      "onTopbar": { "$type": "color", "$value": "#EEF1F5" },
+      "topbarRule": { "$type": "color", "$value": "#D8B26E" }
+    },
+    "semantic": {
+      "credit": {
+        "fg": { "$type": "color", "$value": "#0D6843" }, "bg": { "$type": "color", "$value": "#EAF6F0" }, "border": { "$type": "color", "$value": "#A6D8BF" },
+        "darkFg": { "$type": "color", "$value": "#5CD19E" }, "darkBg": { "$type": "color", "$value": "#102B21" }, "darkBorder": { "$type": "color", "$value": "#1F5943" },
+        "$description": "POSTED, ACTIVE, VERIFIED, SETTLED, CREDIT, ZERO_VARIANCE"
+      },
+      "debit": {
+        "fg": { "$type": "color", "$value": "#A91E2C" }, "bg": { "$type": "color", "$value": "#FDF0F1" }, "border": { "$type": "color", "$value": "#E9B5BA" },
+        "solid": { "$type": "color", "$value": "#A91E2C" }, "darkSolid": { "$type": "color", "$value": "#C43240" },
+        "darkFg": { "$type": "color", "$value": "#F07B85" }, "darkBg": { "$type": "color", "$value": "#32161B" }, "darkBorder": { "$type": "color", "$value": "#692B34" },
+        "$description": "REJECTED, OVERDUE, SHORTFALL_OPEN, DEBIT, VARIANCE, QUARANTINED_DLQ"
+      },
+      "pending": {
+        "fg": { "$type": "color", "$value": "#8A5200" }, "bg": { "$type": "color", "$value": "#FDF5E6" }, "border": { "$type": "color", "$value": "#E8CA8C" },
+        "darkFg": { "$type": "color", "$value": "#E8B55D" }, "darkBg": { "$type": "color", "$value": "#2E2311" }, "darkBorder": { "$type": "color", "$value": "#634A22" },
+        "$description": "INAU, AWAITING_APPROVAL, INAU_4EYES, PENDING_DPS, IN_TRANSIT"
+      },
+      "frozen": {
+        "fg": { "$type": "color", "$value": "#4C3575" }, "bg": { "$type": "color", "$value": "#F3EFFA" }, "border": { "$type": "color", "$value": "#C9BBE6" },
+        "darkFg": { "$type": "color", "$value": "#B99EF0" }, "darkBg": { "$type": "color", "$value": "#221B33" }, "darkBorder": { "$type": "color", "$value": "#4A3A70" },
+        "$description": "LEGAL_HOLD, BLOCK_ALL, ON_BLOCK_LEAVE, PPATK_FREEZE, COURT_ORDER"
+      },
+      "info": {
+        "fg": { "$type": "color", "$value": "#154D8A" }, "bg": { "$type": "color", "$value": "#EDF4FC" }, "border": { "$type": "color", "$value": "#B5D0EE" },
+        "darkFg": { "$type": "color", "$value": "#7EB8F5" }, "darkBg": { "$type": "color", "$value": "#12243A" }, "darkBorder": { "$type": "color", "$value": "#254A75" },
+        "$description": "DPS_REVIEW, QABDH_VERIFIED, IN_PROGRESS, OFF_BS_ADMIN"
+      },
+      "draft": {
+        "fg": { "$type": "color", "$value": "#4B5058" }, "bg": { "$type": "color", "$value": "#ECEAE4" }, "border": { "$type": "color", "$value": "#CFCBC1" },
+        "darkFg": { "$type": "color", "$value": "#B5BFCE" }, "darkBg": { "$type": "color", "$value": "#222B3B" }, "darkBorder": { "$type": "color", "$value": "#3A475E" },
+        "$description": "DRAFT, SUBMITTED, CLOSED, ARCHIVED, REVERSED"
+      }
+    },
+    "logo": {
+      "bracketLight": { "$type": "color", "$value": "#102A4C" },
+      "coreLight": { "$type": "color", "$value": "#855F26" },
+      "bracketDark": { "$type": "color", "$value": "#78ACE8" },
+      "coreDark": { "$type": "color", "$value": "#D8B26E" },
+      "bracketReverse": { "$type": "color", "$value": "#FFFFFF" },
+      "coreReverse": { "$type": "color", "$value": "#D8B26E" },
+      "printPantoneBracket": { "$type": "string", "$value": "PMS 2767 C (approx.) · CMYK 100/78/30/45" },
+      "printPantoneCore": { "$type": "string", "$value": "PMS 7556 C (approx.) · CMYK 20/50/100/30" }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": { "$type": "fontFamily", "$value": ["Source Sans 3", "Segoe UI", "system-ui", "sans-serif"] },
+      "arabic": { "$type": "fontFamily", "$value": ["Noto Sans Arabic", "Segoe UI", "Tahoma", "sans-serif"] },
+      "mono": { "$type": "fontFamily", "$value": ["Source Code Pro", "Consolas", "ui-monospace", "monospace"] }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "medium": { "$type": "fontWeight", "$value": 500 },
+      "semibold": { "$type": "fontWeight", "$value": 600 },
+      "bold": { "$type": "fontWeight", "$value": 700 }
+    },
+    "featureSettings": {
+      "numeric": { "$type": "string", "$value": "\"tnum\" 1, \"lnum\" 1" }
+    },
+    "arabicOpticalScale": { "$type": "number", "$value": 1.05 }
+  },
+  "typography": {
+    "heroBalance": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "34px", "fontWeight": 600, "lineHeight": 1.1, "letterSpacing": "-0.02em" } },
+    "display": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "28px", "fontWeight": 600, "lineHeight": 1.24, "letterSpacing": "-0.015em" } },
+    "h1": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "20px", "fontWeight": 600, "lineHeight": 1.3, "letterSpacing": "-0.01em" } },
+    "h2": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "16px", "fontWeight": 600, "lineHeight": 1.38, "letterSpacing": "-0.005em" } },
+    "h3": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "14px", "fontWeight": 600, "lineHeight": 1.36, "letterSpacing": "0.005em" } },
+    "body": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "15px", "fontWeight": 400, "lineHeight": 1.55, "letterSpacing": "0" } },
+    "dense": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "14.5px", "fontWeight": 400, "lineHeight": 1.42, "letterSpacing": "0" } },
+    "label": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "12.5px", "fontWeight": 600, "lineHeight": 1.32, "letterSpacing": "0.025em" } },
+    "micro": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "11.5px", "fontWeight": 600, "lineHeight": 1.32, "letterSpacing": "0.03em" } },
+    "ledger": { "$type": "typography", "$value": { "fontFamily": "{font.family.sans}", "fontSize": "14.5px", "fontWeight": 500, "lineHeight": 1.42, "letterSpacing": "0" } },
+    "code": { "$type": "typography", "$value": { "fontFamily": "{font.family.mono}", "fontSize": "13.5px", "fontWeight": 500, "lineHeight": 1.38, "letterSpacing": "0" } },
+    "arabicBody": { "$type": "typography", "$value": { "fontFamily": "{font.family.arabic}", "fontSize": "15.75px", "fontWeight": 400, "lineHeight": 1.7, "letterSpacing": "0" } },
+    "arabicTable": { "$type": "typography", "$value": { "fontFamily": "{font.family.arabic}", "fontSize": "15.2px", "fontWeight": 400, "lineHeight": 1.62, "letterSpacing": "0" } },
+    "arabicHeading": { "$type": "typography", "$value": { "fontFamily": "{font.family.arabic}", "fontSize": "21px", "fontWeight": 700, "lineHeight": 1.38, "letterSpacing": "0" } }
+  },
+  "space": {
+    "1": { "$type": "dimension", "$value": "4px" },
+    "2": { "$type": "dimension", "$value": "8px" },
+    "3": { "$type": "dimension", "$value": "12px" },
+    "4": { "$type": "dimension", "$value": "16px" },
+    "5": { "$type": "dimension", "$value": "20px" },
+    "6": { "$type": "dimension", "$value": "24px" },
+    "8": { "$type": "dimension", "$value": "32px" },
+    "12": { "$type": "dimension", "$value": "48px" }
+  },
+  "radius": {
+    "chip": { "$type": "dimension", "$value": "3px" },
+    "control": { "$type": "dimension", "$value": "4px" },
+    "sheet": { "$type": "dimension", "$value": "6px" },
+    "tile": { "$type": "dimension", "$value": "6px" }
+  },
+  "size": {
+    "navbar": { "$type": "dimension", "$value": "46px" },
+    "topbarRule": { "$type": "dimension", "$value": "2px" },
+    "controlPanel": { "$type": "dimension", "$value": "61px" },
+    "statusbar": { "$type": "dimension", "$value": "41px" },
+    "chevron": { "$type": "dimension", "$value": "27px" },
+    "chevronTip": { "$type": "dimension", "$value": "9px" },
+    "smartButton": { "$type": "dimension", "$value": "33px" },
+    "viewSwitcherW": { "$type": "dimension", "$value": "32px" },
+    "viewSwitcherH": { "$type": "dimension", "$value": "27px" },
+    "notebookTab": { "$type": "dimension", "$value": "39px" },
+    "tableRow": { "$type": "dimension", "$value": "36px" },
+    "tableRowComfort": { "$type": "dimension", "$value": "40px" },
+    "tableFooter": { "$type": "dimension", "$value": "37.5px" },
+    "control": { "$type": "dimension", "$value": "32px" },
+    "auditRailMax": { "$type": "dimension", "$value": "530px" },
+    "sheetSplit": { "$type": "string", "$value": "63% / 37%" },
+    "launcherTile": { "$type": "dimension", "$value": "96px" },
+    "launcherIcon": { "$type": "dimension", "$value": "48px" }
+  },
+  "shadow": {
+    "sheet": { "$type": "shadow", "$value": { "color": "#171B210A", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" } },
+    "raised": { "$type": "shadow", "$value": { "color": "#171B2114", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "0px" } },
+    "overlay": { "$type": "shadow", "$value": { "color": "#171B2129", "offsetX": "0px", "offsetY": "16px", "blur": "40px", "spread": "0px" } }
+  },
+  "motion": {
+    "instant": { "$type": "duration", "$value": "80ms" },
+    "quick": { "$type": "duration", "$value": "140ms" },
+    "settle": { "$type": "duration", "$value": "220ms" },
+    "easeStandard": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+    "easeExit": { "$type": "cubicBezier", "$value": [0.4, 0, 1, 1] }
+  },
+  "opacity": {
+    "girihCanvas": { "$type": "number", "$value": 0.018, "$description": "Ambient etched Girih on stone canvas, App Launcher, auth panel, and statusbar (0.022 in dark mode; never behind data tables/inputs)" },
+    "watermark": { "$type": "number", "$value": 0.025, "$description": "Girih security watermark for A4 Akad PDFs, certificates, DPS headers, and empty states; allowed band 0.02-0.03" },
+    "disabled": { "$type": "number", "$value": 0.45 }
+  },
+  "gl": {
+    "262100": { "$type": "string", "$value": "صندوق الأموال الخيرية (Dana Kebajikan)", "$description": "Immutable label. Ta'zir charity sink only; never revenue." }
+  },
+  "workspaces": {
+    "WS-01": { "$type": "string", "$value": "ws-01-core-control" },
+    "WS-02": { "$type": "string", "$value": "ws-02-ledger" },
+    "WS-03": { "$type": "string", "$value": "ws-03-governance" },
+    "WS-04": { "$type": "string", "$value": "ws-04-products" },
+    "WS-05": { "$type": "string", "$value": "ws-05-parties" },
+    "WS-06": { "$type": "string", "$value": "ws-06-procurement" },
+    "WS-07": { "$type": "string", "$value": "ws-07-cash-teller" },
+    "WS-08": { "$type": "string", "$value": "ws-08-deposits" },
+    "WS-09": { "$type": "string", "$value": "ws-09-contracts" },
+    "WS-10": { "$type": "string", "$value": "ws-10-collateral" },
+    "WS-11": { "$type": "string", "$value": "ws-11-collections" },
+    "WS-12": { "$type": "string", "$value": "ws-12-pools-treasury" },
+    "WS-13": { "$type": "string", "$value": "ws-13-bullion" },
+    "WS-14": { "$type": "string", "$value": "ws-14-social-finance" },
+    "WS-15": { "$type": "string", "$value": "ws-15-rules-studio" },
+    "WS-16": { "$type": "string", "$value": "ws-16-reports-bi" }
+  }
+}

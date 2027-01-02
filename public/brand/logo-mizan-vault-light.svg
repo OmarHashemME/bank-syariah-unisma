@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="bss-mv-light-title">
+  <title id="bss-mv-light-title">Bank Syariah Simulator — Mizan Vault Seal (Light)</title>
+  <!-- Concept A · Master geometry · 48x48 even-integer grid · C2 180-degree symmetry · centroid (24,24)
+       Brackets: 8u walls, 6u 45-degree chamfer · Core: 12x12 at (18,18) · Navy-to-Bronze moat: 6u -->
+  <path fill="#102A4C" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+  <rect fill="#855F26" x="18" y="18" width="12" height="12"/>
+</svg>

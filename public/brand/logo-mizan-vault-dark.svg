@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="bss-mv-dark-title">
+  <title id="bss-mv-dark-title">Bank Syariah Simulator — Mizan Vault Seal (Dark)</title>
+  <!-- Dark surfaces (#0E131B / #151C27). Brackets #78ACE8 (7.86:1 on canvas), core #D8B26E (9.32:1).
+       Bracket-to-core contrast is only 1.19:1, so the 6u moat is the sole separator: never reduce it. -->
+  <path fill="#78ACE8" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+  <rect fill="#D8B26E" x="18" y="18" width="12" height="12"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="bss-mv-rev-title">
+  <title id="bss-mv-rev-title">Bank Syariah Simulator — Mizan Vault Seal (Reverse on Navy)</title>
+  <!-- For the #102A4C institutional topbar. Bronze #855F26 on Navy is 2.51:1 (fails 1.4.11),
+       so the reverse core switches to the dark-mode bronze #D8B26E. -->
+  <path fill="#FFFFFF" d="M4 34V10L10 4H34V12H12V34ZM44 14V38L38 44H14V36H36V14Z"/>
+  <rect fill="#D8B26E" x="18" y="18" width="12" height="12"/>
+</svg>
